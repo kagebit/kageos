@@ -5,6 +5,8 @@ import { FADE, MINIMIZE, WINDOW } from '../motion/springs';
 import { clampRect, resizeRect, snapTarget, type Edge, type Rect, type Win } from '../wm/reducer';
 import { useWm } from '../wm/store';
 import { Icon } from './Icons';
+import { Files } from '../apps/Files';
+import { Terminal } from '../apps/Terminal';
 
 const EDGES: Edge[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 type Snap = ReturnType<typeof snapTarget>;
@@ -100,12 +102,14 @@ export function WindowView({ win, z, focused, onSnapPreview }: { win: Win; z: nu
           <span className="title">{win.title}</span>
         </div>
         <div className="win-body">
-          <div className="placeholder">
-            <Icon name={appInfo(win.app).icon} />
-            <strong>{title}</strong>
-            <span>This app arrives in a later step. For now the window is the point: drag it, resize it from any edge, snap it to a screen edge.</span>
-            <code>Alt+W close · Alt+M minimize · Alt+` next · Alt+←/→ halves · Alt+↑ maximize</code>
-          </div>
+          {win.app === 'terminal' ? <Terminal /> : win.app === 'files' ? <Files /> : (
+            <div className="placeholder">
+              <Icon name={appInfo(win.app).icon} />
+              <strong>{title}</strong>
+              <span>This app arrives in a later step. For now the window is the point: drag it, resize it from any edge, snap it to a screen edge.</span>
+              <code>Alt+W close · Alt+M minimize · Alt+` next · Alt+←/→ halves · Alt+↑ maximize</code>
+            </div>
+          )}
         </div>
       </motion.section>
       {win.state === 'normal' && EDGES.map((edge) => (

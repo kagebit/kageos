@@ -3,16 +3,29 @@
 A desktop that lives in your browser: the home of every kagebit project. Inspired by classic desktop
 operating systems, with its own identity (Kage, the kagebit guardian, lives in the menu bar).
 
-**Status:** v0.1 in progress. The window manager and the Dock work; the apps are placeholders
-(Terminal and Files come next). Look: "Consola nocturna" (`design/mockups/a-consola.html`).
+**Status:** v0.1 in progress. Window manager, Dock, Terminal and Files work; the other apps are
+placeholders. Look: "Consola nocturna" (`design/mockups/a-consola.html`).
 
 ## Run it
 ```
 npm ci
 npm run dev        # http://127.0.0.1:4401
-npm test           # window manager reducer (vitest)
+npm test           # reducer, virtual file system, shell (vitest)
 npm run build
+npx playwright test   # after the build: Terminal, Files, persistence, no network
 ```
+
+## Files stay in your browser
+The virtual disk lives in this browser's IndexedDB (`src/vfs/`). If IndexedDB is not available it runs in
+memory and the menu bar says "Not saved". Files dropped or imported from your computer are read in the
+page (text only, 256 KB each) and never uploaded. The production build ships a Content Security Policy
+with `connect-src 'none'`: kageOS makes no network requests.
+
+## Terminal (kagesh)
+`help` lists the commands: `ls cd pwd cat echo mkdir touch rm mv cp clear history open neofetch dojo`.
+Quotes, `~`, and one `>` or `>>` redirection; Tab completes, ↑ ↓ walk the history. It is its own small
+parser over the virtual disk: nothing typed is ever evaluated as code. `dojo` (or the button) opens
+shell-dojo in a new tab; its address is `VITE_SHELL_DOJO_URL` at build time (default: the private repo).
 
 ## Window manager
 Drag a window by its title bar, resize it from any edge or corner, drop it on the left or right screen edge

@@ -33,7 +33,7 @@ test('edit FILE in the Terminal opens Notes; New note from the File menu', async
   await expect(win(page, 'Notes').getByRole('textbox', { name: 'Text of todo.md' })).toBeVisible();
   await page.getByRole('menuitem', { name: 'File' }).click();
   await page.getByRole('menu', { name: 'File' }).getByRole('menuitem', { name: 'New note' }).click();
-  await expect(win(page, 'Notes').getByRole('textbox', { name: 'Text of untitled 1.md' })).toBeVisible();
+  await expect(win(page, 'Notes').getByRole('textbox', { name: 'Text of untitled.md' })).toBeVisible();
 });
 
 test('the menu bar works with the mouse and the keyboard', async ({ page }) => {
@@ -129,4 +129,62 @@ test('Settings resets the disk only after a confirmation', async ({ page }) => {
   await sh(page, 'clear');
   await sh(page, 'ls');
   await expect(win(page, 'Terminal').getByRole('log')).not.toContainText('gone.txt');
+});
+
+test('CSP unchanged with every v0.2 app open: a fetch from the page is blocked, nothing leaves', async ({ page, baseURL }) => {
+  const requests: string[] = [];
+  page.on('request', (r) => requests.push(`${r.resourceType()} ${r.url()}`));
+  for (const app of ['Notes', 'Kage Guard', 'Compose City', 'Browser', 'Activity Monitor', 'Settings', 'Music']) await dock(page, app).click();
+  await win(page, 'Music').getByRole('button', { name: 'Play' }).click(); // Music is on top
+  await sh(page, 'cat README.md | grep kage | copy');
+  const meta = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+  expect(meta).toContain("connect-src 'none'");
+  expect(meta).toContain("default-src 'none'");
+  const blocked = await page.evaluate(() => fetch('https://example.org/').then(() => 'sent', () => 'blocked'));
+  expect(blocked).toBe('blocked');
+  expect(requests.filter((r) => !r.split(' ')[1].startsWith(baseURL!))).toEqual([]);
+});
+
+test('a crafted backup is refused and the disk stays as it was', async ({ page }) => {
+  await sh(page, 'echo keep > keep.txt');
+  await dock(page, 'Settings').click();
+  const s = win(page, 'Settings');
+  const picker = s.locator('input[type="file"]');
+  const bad = [
+    '{"kind":"dir","mtime":0,"children":{"__proto__":{"kind":"file","content":"x","mtime":0}}}',
+    '{"kind":"dir","mtime":0,"children":{"..":{"kind":"file","content":"x","mtime":0}}}',
+    JSON.stringify({ kind: 'dir', mtime: 0, children: Object.fromEntries(Array.from({ length: 6000 }, (_, i) => [`f${i}`, { kind: 'file', content: '', mtime: 0 }])) }),
+    'not json',
+  ];
+  for (const text of bad) {
+    await picker.setInputFiles({ name: 'evil.json', mimeType: 'application/json', buffer: Buffer.from(text) });
+    await expect(s.getByRole('status')).toContainText('is not a kageOS disk backup');
+  }
+  await expect(s.getByRole('alertdialog')).toHaveCount(0);
+  expect(await page.evaluate(() => ({} as Record<string, unknown>).kind)).toBeUndefined();
+  // a valid one asks first
+  await picker.setInputFiles({ name: 'ok.json', mimeType: 'application/json', buffer: Buffer.from('{"kind":"dir","mtime":0,"children":{"hello.txt":{"kind":"file","content":"hi","mtime":0}}}') });
+  await s.getByRole('button', { name: 'Cancel' }).click();
+  await sh(page, 'cat keep.txt');
+  await expect(win(page, 'Terminal').getByRole('log')).toContainText('keep');
+});
+
+test('Notes keeps what was typed when the window closes at once', async ({ page }) => {
+  await sh(page, 'edit quick.md');
+  const text = win(page, 'Notes').getByRole('textbox', { name: 'Text of quick.md' });
+  await text.pressSequentially('typed fast');
+  await win(page, 'Notes').getByRole('button', { name: 'Close Notes' }).click(); // well before the 400 ms save
+  await sh(page, 'cat quick.md');
+  await expect(win(page, 'Terminal').getByRole('log')).toContainText('typed fast');
+  await sh(page, 'cat notes/welcome.md');
+  await expect(win(page, 'Terminal').getByRole('log')).toContainText('Kage watches the doors'); // the first note is untouched
+});
+
+test('the Browser opens only web addresses, in a new tab without opener', async ({ page, context }) => {
+  await dock(page, 'Browser').click();
+  const b = win(page, 'Browser');
+  await b.getByRole('textbox', { name: 'Address' }).fill('javascript:alert(1)');
+  await b.getByRole('textbox', { name: 'Address' }).press('Enter');
+  await expect(b.getByRole('status')).toContainText('Type a web address');
+  expect(context.pages()).toHaveLength(1);
 });

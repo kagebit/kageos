@@ -15,7 +15,7 @@ export const useEditor = create<{ path: string | null; seq: number; open: (path:
 
 const nameOf = (p: string) => p.split('/').pop() ?? p;
 
-function newName(names: Set<string>) {
+export function newName(names: Set<string>) {
   for (let i = 1; ; i++) { const n = i === 1 ? 'untitled.md' : `untitled ${i}.md`; if (!names.has(n)) return n; }
 }
 
@@ -23,7 +23,6 @@ function newName(names: Set<string>) {
 export function Notes() {
   const version = useVfs((s) => s.version);
   const fs = useVfs((s) => s.fs);
-  const mutate = useVfs((s) => s.mutate);
   const want = useEditor((s) => s.path);
   const seq = useEditor((s) => s.seq);
   const notes = fs.stat(NOTES)?.kind === 'dir' ? fs.list(NOTES).filter((e) => e.kind === 'file' && !e.name.startsWith('.')) : [];
@@ -31,39 +30,73 @@ export function Notes() {
   const [path, setPath] = useState<string | null>(want ?? first);
   const [text, setText] = useState('');
   const [status, setStatus] = useState('');
-  const dirty = useRef(false);
+  // Live values for saves that run later (timer, blur, unmount, page close): never a stale render's.
+  const live = useRef({ path, text, dirty: false });
+  live.current.path = path;
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const area = useRef<HTMLTextAreaElement>(null);
 
-  const save = (p = path, t = text) => {
+  /** Writes the text to its file on the current disk. False when it could not (too large, disk full). */
+  const save = (): boolean => {
     clearTimeout(timer.current);
-    if (!p || !dirty.current) return;
-    try { mutate(() => fs.write(p, t)); dirty.current = false; setStatus('Saved'); }
-    catch (e) { setStatus(e instanceof VfsError ? `Not saved: ${e.message}` : 'Not saved'); }
+    const { path: p, text: t, dirty } = live.current;
+    if (!p || !dirty) return true;
+    try {
+      const { fs: disk, mutate } = useVfs.getState(); // the disk now, also after Settings restored or reset it
+      mutate(() => disk.write(p, t));
+      live.current.dirty = false;
+      setStatus(useVfs.getState().storage === 'memory' ? 'Kept in memory only: not saved in this browser' : 'Saved');
+      return true;
+    } catch (e) {
+      setStatus(e instanceof VfsError ? `Not saved: ${e.message}` : 'Not saved');
+      return false;
+    }
   };
-  const show = (p: string | null) => { save(); setPath(p); };
+  /** Another file: only once this one is safe, so its text can never land in the other. */
+  const show = (p: string | null) => {
+    if (p === live.current.path) return;
+    if (!save()) return;
+    setPath(p);
+  };
 
   // Another app asked for a file.
   useEffect(() => { if (want) show(want); }, [seq]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Load the file when the path changes, or when it changed on disk and there is nothing unsaved here.
+  // Load the file when the path changes; when it changes on disk, only if nothing here is unsaved.
+  const loaded = useRef<string | null>(null);
+  const disk = useRef(fs);
   useEffect(() => {
-    if (!path) { setText(''); return; }
+    // A new disk (Settings restored or reset it): what was typed belonged to the old one, never write it into this one.
+    if (disk.current !== fs) { disk.current = fs; clearTimeout(timer.current); live.current.dirty = false; loaded.current = null; }
+    if (!path) { setText(''); live.current.text = ''; loaded.current = null; return; }
     const n = fs.stat(path);
-    if (!n || n.kind !== 'file') { setStatus(n ? 'That is a folder' : 'This file was removed'); if (!n) setPath(first); return; }
-    if (!dirty.current) setText(n.content);
-  }, [path, version]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => save(), []); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!n) {
+      // Removed while open: unsaved text stays and the next save writes it back; otherwise go to another note.
+      if (live.current.dirty) { setStatus('This file was removed: keep typing or Ctrl+S to write it again'); return; }
+      setStatus('This file was removed'); setPath(first); return;
+    }
+    if (n.kind !== 'file') { setStatus('That is a folder'); return; }
+    if (loaded.current !== path || !live.current.dirty) { setText(n.content); live.current.text = n.content; live.current.dirty = false; loaded.current = path; }
+  }, [path, version, fs]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const flush = () => { save(); };
+    window.addEventListener('pagehide', flush); // the text being typed must reach the disk before the page goes
+    return () => { window.removeEventListener('pagehide', flush); save(); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const change = (t: string) => {
-    setText(t); dirty.current = true; setStatus('Editing…');
+    setText(t); live.current.text = t; live.current.dirty = true; setStatus('Editing…');
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => save(path, t), SAVE_AFTER);
+    timer.current = setTimeout(save, SAVE_AFTER);
   };
   const create = () => {
+    if (!save()) return;
     const name = newName(new Set(notes.map((n) => n.name)));
     const p = `${NOTES}/${name}`;
-    try { save(); mutate(() => { if (!fs.exists(NOTES)) fs.mkdir(NOTES, true); fs.write(p, ''); }); setPath(p); setStatus(`Created ${name}`); setTimeout(() => area.current?.focus()); }
-    catch (e) { setStatus(e instanceof VfsError ? e.message : 'Could not create the note'); }
+    try {
+      const { fs: disk, mutate } = useVfs.getState();
+      mutate(() => { if (!disk.exists(NOTES)) disk.mkdir(NOTES, true); disk.write(p, ''); });
+      setPath(p); setStatus(`Created ${name}`); setTimeout(() => area.current?.focus());
+    } catch (e) { setStatus(e instanceof VfsError ? e.message : 'Could not create the note'); }
   };
 
   const outside = path && !path.startsWith(`${NOTES}/`);

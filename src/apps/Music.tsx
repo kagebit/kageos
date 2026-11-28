@@ -39,23 +39,35 @@ export function Music() {
   const [volume, setVolume] = useState(0.4);
   const audio = useRef<{ ctx: AudioContext; out: GainNode; stop: () => void } | null>(null);
 
-  const stop = () => { audio.current?.stop(); void audio.current?.ctx.close(); audio.current = null; setPlaying(false); };
+  const [error, setError] = useState('');
+  const stop = () => {
+    const a = audio.current;
+    audio.current = null;
+    setPlaying(false);
+    if (!a) return;
+    a.out.gain.setTargetAtTime(0, a.ctx.currentTime, 0.05); // fade out instead of a click
+    setTimeout(() => { a.stop(); a.ctx.close().catch(() => {}); }, 250);
+  };
   const play = (m = mood) => {
     stop();
-    const ctx = new AudioContext();
-    const out = ctx.createGain(); out.gain.value = volume; out.connect(ctx.destination);
-    audio.current = { ctx, out, stop: start(ctx, m, out) };
-    setPlaying(true);
+    try {
+      const ctx = new AudioContext();
+      const out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination);
+      out.gain.setTargetAtTime(volume, ctx.currentTime, 0.1);
+      audio.current = { ctx, out, stop: start(ctx, m, out) };
+      setPlaying(true); setError('');
+    } catch { setError('This browser does not allow sound here.'); }
   };
   useEffect(() => () => stop(), []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (audio.current) audio.current.out.gain.value = volume; }, [volume]);
+  useEffect(() => { const a = audio.current; if (a) a.out.gain.setTargetAtTime(volume, a.ctx.currentTime, 0.05); }, [volume]);
 
   return (
     <div className="music">
       <p className="mon-note">Generated live in this tab with Web Audio: nothing is downloaded.</p>
-      <div className="set-row" role="radiogroup" aria-label="Mood">
+      {error && <p className="mon-note" role="status">{error}</p>}
+      <div className="set-row" role="group" aria-label="Mood">
         {(Object.keys(MOODS) as Mood[]).map((m) => (
-          <button key={m} role="radio" aria-checked={mood === m} className={mood === m ? 'on' : ''} onClick={() => { setMood(m); if (playing) play(m); }}>{MOODS[m].label}</button>
+          <button key={m} aria-pressed={mood === m} className={mood === m ? 'on' : ''} onClick={() => { setMood(m); if (playing) play(m); }}>{MOODS[m].label}</button>
         ))}
       </div>
       <div className="set-row">

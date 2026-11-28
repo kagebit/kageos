@@ -48,7 +48,8 @@ export function resolvePath(cwd: string, p: string): string {
 export function validateName(name: string): void {
   // eslint-disable-next-line no-control-regex
   // __proto__ would change the prototype of a folder's children instead of naming an entry.
-  if (!name || name === '.' || name === '..' || name === '__proto__' || name.includes('/') || /[\u0000-\u001f\u007f]/.test(name) || name.length > MAX_NAME) {
+  // Bidi and zero-width marks would let a name look like another one (evil‮txt.exe).
+  if (!name || name === '.' || name === '..' || name === '__proto__' || name.includes('/') || /[\u0000-\u001f\u007f​-‏‪-‮⁦-⁩﻿]/.test(name) || name.length > MAX_NAME) {
     throw new VfsError('EINVAL', JSON.stringify(name), 'invalid name');
   }
 }
@@ -58,6 +59,10 @@ const parentOf = (path: string) => '/' + split(path).slice(0, -1).join('/');
 const baseOf = (path: string) => split(path).at(-1) ?? '';
 const sizeOf = (n: Node): number => (n.kind === 'file' ? n.content.length : Object.values(n.children).reduce((s, c) => s + sizeOf(c), 0));
 const countOf = (n: Node): number => (n.kind === 'file' ? 1 : Object.values(n.children).reduce((s, c) => s + countOf(c), 1));
+/** Folders below a node (0 for a file or an empty folder): a moved or copied tree must still fit MAX_DEPTH. */
+const heightOf = (n: Node): number => (n.kind === 'file' ? 0 : Object.values(n.children).reduce((h, c) => Math.max(h, 1 + heightOf(c)), 0));
+const MAX_TIME = 8.64e15; // the largest date JavaScript can show
+const time = (v: unknown) => { const t = Number(v); return Number.isFinite(t) && Math.abs(t) <= MAX_TIME ? t : 0; };
 const has = (d: DirNode, name: string) => Object.hasOwn(d.children, name); // never inherited keys (constructor, toString)
 const clone = <T extends Node>(n: T): T => JSON.parse(JSON.stringify(n));
 
@@ -70,15 +75,23 @@ export class Vfs {
     this.nodes = countOf(root);
   }
 
+  /** Reads a saved disk or a backup the user picked: anything outside the shape or the limits is refused,
+   *  so a crafted file can neither pollute a prototype nor fill the tab with more than the disk can hold. */
   static fromJSON(data: unknown): Vfs {
+    let nodes = 0, chars = 0;
     const check = (n: unknown, at: string, depth = 0): Node => {
-      if (depth > MAX_DEPTH + 1) throw new VfsError('EINVAL', at, 'tree too deep');
-      const o = (n ?? {}) as { kind?: string; content?: unknown; children?: Record<string, unknown>; mtime?: unknown };
-      if (o?.kind === 'file' && typeof o.content === 'string') return { kind: 'file', content: o.content, mtime: Number(o.mtime) || 0 };
-      if (o?.kind === 'dir' && o.children && typeof o.children === 'object') {
+      if (depth > MAX_DEPTH) throw new VfsError('EINVAL', at, 'tree too deep');
+      if (++nodes > MAX_NODES) throw new VfsError('ENOSPC', at || '/', `more than ${MAX_NODES} files and folders`);
+      const o = (n ?? {}) as { kind?: string; content?: unknown; children?: unknown; mtime?: unknown };
+      if (o?.kind === 'file' && typeof o.content === 'string') {
+        if (o.content.length > MAX_FILE) throw new VfsError('EFBIG', at);
+        if ((chars += o.content.length) > MAX_TOTAL) throw new VfsError('ENOSPC', at, 'more text than the disk holds');
+        return { kind: 'file', content: o.content, mtime: time(o.mtime) };
+      }
+      if (o?.kind === 'dir' && o.children && typeof o.children === 'object' && !Array.isArray(o.children)) {
         const children: Record<string, Node> = {};
         for (const [name, child] of Object.entries(o.children)) { validateName(name); children[name] = check(child, `${at}/${name}`, depth + 1); }
-        return { kind: 'dir', children, mtime: Number(o.mtime) || 0 };
+        return { kind: 'dir', children, mtime: time(o.mtime) };
       }
       throw new VfsError('EINVAL', at || '/', 'not a valid file system tree');
     };
@@ -157,6 +170,11 @@ export class Vfs {
   }
   private grow(chars: number, nodes: number): void { this.chars += chars; this.nodes += nodes; }
 
+  /** A tree moved or copied to target must keep its deepest entry within MAX_DEPTH (or the disk would not load again). */
+  private fits(target: string, n: Node): void {
+    if (split(target).length + heightOf(n) > MAX_DEPTH) throw new VfsError('EINVAL', target, `too deep (max ${MAX_DEPTH} folders)`);
+  }
+
   // ---------- writing ----------
   /** The parent folder of a path that will be created, and the new name (validated). */
   private slot(path: string): { parent: DirNode; name: string } {
@@ -228,6 +246,7 @@ export class Vfs {
     const target = this.stat(dst)?.kind === 'dir' ? `${dst === '/' ? '' : dst}/${baseOf(src)}` : dst;
     if (target === src) return;
     if (n.kind === 'dir' && (target + '/').startsWith(src + '/')) throw new VfsError('EINVAL', dst, 'cannot move a directory into itself');
+    this.fits(target, n);
     const { parent, name } = this.slot(target);
     if (has(parent, name)) throw new VfsError('EEXIST', target);
     delete this.dir(parentOf(src)).children[baseOf(src)];
@@ -241,6 +260,7 @@ export class Vfs {
     if (n.kind === 'dir' && !recursive) throw new VfsError('EISDIR', src, 'is a directory (use -r)');
     const target = this.stat(dst)?.kind === 'dir' ? `${dst === '/' ? '' : dst}/${baseOf(src)}` : dst;
     if (n.kind === 'dir' && (target + '/').startsWith(src + '/')) throw new VfsError('EINVAL', dst, 'cannot copy a directory into itself');
+    this.fits(target, n);
     const { parent, name } = this.slot(target);
     if (has(parent, name)) throw new VfsError('EEXIST', target);
     this.room(target, sizeOf(n), countOf(n));

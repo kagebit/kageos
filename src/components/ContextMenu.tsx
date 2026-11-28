@@ -71,7 +71,7 @@ export function ContextMenu() {
   return (
     <div ref={box} className="ctx-layer" onContextMenu={(e) => e.preventDefault()}>
       <MenuList items={items} label="Context menu" className="menu ctx" style={{ left: p.x, top: p.y, visibility: pos ? 'visible' : 'hidden' }}
-        onDone={(ran) => { hide(); if (!ran) back?.focus(); }} />
+        onDone={() => { hide(); if (back?.isConnected) back.focus(); /* the action runs next and may move focus itself */ }} />
     </div>
   );
 }

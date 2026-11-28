@@ -15,7 +15,8 @@ export interface Sys {
   deviceMemoryGB?: number; // rounded by the browser
 }
 
-export interface Ctx { fs: Vfs; cwd: string; history: string[]; dojoUrl: string; storage: 'indexeddb' | 'memory'; sys?: Sys; now?: () => number }
+/** piped: this command's output goes into a | (ls then prints one name per line). */
+export interface Ctx { fs: Vfs; cwd: string; history: string[]; dojoUrl: string; storage: 'indexeddb' | 'memory'; sys?: Sys; now?: () => number; piped?: boolean }
 export type Open = { kind: 'app'; app: string } | { kind: 'path'; path: string } | { kind: 'edit'; path: string };
 export interface Result { out: string[]; err?: boolean; cwd?: string; clear?: boolean; open?: Open; url?: string; close?: string; copy?: string }
 
@@ -25,7 +26,20 @@ export const VERSION = '0.2';
 const ok = (out: string[] = []): Result => ({ out });
 const fail = (msg: string): Result => ({ out: [msg], err: true });
 const flags = (args: string[]) => ({ set: new Set(args.filter((a) => /^-[a-zA-Z]+$/.test(a)).flatMap((a) => [...a.slice(1)])), rest: args.filter((a) => !/^-[a-zA-Z]+$/.test(a)) });
-const lines = (text: string) => (text === '' ? [] : (text.endsWith('\n') ? text.slice(0, -1) : text).split('\n'));
+/** Like flags, but an option the command does not know is an error (grep -E would otherwise search for
+ *  nothing it was asked for). After --, everything is an argument (grep -- -v file). */
+function opts(name: string, args: string[], known: string): { set: Set<string>; rest: string[] } | Result {
+  const set = new Set<string>(), rest: string[] = [];
+  let done = false;
+  for (const a of args) {
+    if (done || !/^-[a-zA-Z]+$/.test(a)) { if (!done && a === '--') { done = true; continue; } rest.push(a); continue; }
+    for (const f of a.slice(1)) { if (!known.includes(f)) return fail(`${name}: unknown option -${f} (man ${name})`); set.add(f); }
+  }
+  return { set, rest };
+}
+const lines = (text: string) => (text === '' ? [] : text.replace(/\r?\n$/, '').split(/\r?\n/));
+const MAX_ARGS = 100; // files one command reads
+const MAX_LINES = 100_000; // lines one command reads: enough for the whole disk, not for `cat f f f … | sort`
 const join = (dir: string, name: string) => (dir === '/' ? `/${name}` : `${dir}/${name}`);
 const kb = (chars: number) => (chars < 1024 ? `${chars} B` : chars < 1024 * 1024 ? `${(chars / 1024).toFixed(1)} KB` : `${(chars / 1024 / 1024).toFixed(1)} MB`);
 const mb = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(0)} MB`;
@@ -34,7 +48,15 @@ const duration = (ms: number) => { const m = Math.floor(ms / 60000); return m < 
 
 /** The text a command reads: the files named, or what came through the pipe. */
 function input(name: string, files: string[], c: Ctx, piped?: string[]): string[] | Result {
-  if (files.length) return files.flatMap((f) => lines(c.fs.read(resolvePath(c.cwd, f))));
+  if (files.length > MAX_ARGS) return fail(`${name}: too many files (max ${MAX_ARGS})`);
+  if (files.length) {
+    const out: string[] = [];
+    for (const f of files) {
+      out.push(...lines(c.fs.read(resolvePath(c.cwd, f))));
+      if (out.length > MAX_LINES) return fail(`${name}: too much text (max ${MAX_LINES} lines)`);
+    }
+    return out;
+  }
   if (piped) return piped;
   return fail(`${name}: give it a file, or pipe text into it (cat file | ${name})`);
 }
@@ -62,7 +84,18 @@ function walk(fs: Vfs, dir: string, fn: (path: string, kind: 'file' | 'dir') => 
   }
 }
 
-const glob = (pattern: string) => new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`);
+/** * and ? matching in linear time (no RegExp, so a pattern like *a*a*a*b cannot freeze the tab). */
+export function globMatch(pattern: string, name: string): boolean {
+  let p = 0, n = 0, star = -1, mark = 0;
+  while (n < name.length) {
+    if (p < pattern.length && (pattern[p] === '?' || pattern[p] === name[n])) { p++; n++; }
+    else if (p < pattern.length && pattern[p] === '*') { star = p++; mark = n; }
+    else if (star >= 0) { p = star + 1; n = ++mark; }
+    else return false;
+  }
+  while (pattern[p] === '*') p++;
+  return p === pattern.length;
+}
 
 // Kage in ASCII: kagebit's own drawing (_hq/brand/kage-ascii.txt).
 const KAGE = ["       .", "     ,' \\", "   ,'    \\", '  /  0  0 \\', ' (        )==~~', "  `-.__.-'"];
@@ -120,7 +153,8 @@ export const COMMANDS: Record<string, Cmd> = {
   ls: {
     help: 'list a folder (-a hidden files, -l details)',
     run: (args, c) => {
-      const { set, rest } = flags(args);
+      const o = opts('ls', args, 'al'); if (!('set' in o)) return o;
+      const { set, rest } = o;
       const targets = rest.length ? rest : ['.'];
       const out: string[] = [];
       for (const t of targets) {
@@ -134,7 +168,8 @@ export const COMMANDS: Record<string, Cmd> = {
           for (const e of entries) out.push(`${e.kind === 'dir' ? 'd' : '-'}  ${String(e.kind === 'dir' ? '-' : e.size).padStart(7)}  ${new Date(e.mtime).toISOString().slice(0, 16).replace('T', ' ')}  ${e.kind === 'dir' ? `${e.name}/` : e.name}`);
         } else {
           const names = entries.map((e) => (e.kind === 'dir' ? `${e.name}/` : e.name));
-          if (names.length) out.push(names.join('  '));
+          if (c.piped) out.push(...names); // ls | wc -l counts entries
+          else if (names.length) out.push(names.join('  '));
         }
       }
       return ok(out);
@@ -178,12 +213,14 @@ export const COMMANDS: Record<string, Cmd> = {
   grep: {
     help: 'lines that contain a text (-i any case, -n numbers, -v the others, -c count)',
     run: (args, c, piped) => {
-      const { set, rest: [pattern, ...files] } = flags(args);
+      const o = opts('grep', args, 'invc'); if (!('set' in o)) return o;
+      const { set, rest: [pattern, ...files] } = o;
       if (pattern === undefined) return fail('grep: usage: grep [-i] [-n] [-v] [-c] TEXT [FILE...]');
       const needle = set.has('i') ? pattern.toLowerCase() : pattern;
       const hit = (l: string) => (set.has('i') ? l.toLowerCase() : l).includes(needle) !== set.has('v');
       const sources: [string, string[]][] = files.length ? files.map((f) => [f, lines(c.fs.read(resolvePath(c.cwd, f)))]) : piped ? [['', piped]] : [];
       if (!sources.length) return fail('grep: give it a file, or pipe text into it (cat file | grep TEXT)');
+      if (files.length > MAX_ARGS) return fail(`grep: too many files (max ${MAX_ARGS})`);
       const out: string[] = [];
       for (const [name, ls] of sources) {
         const tag = files.length > 1 ? `${name}:` : '';
@@ -197,7 +234,8 @@ export const COMMANDS: Record<string, Cmd> = {
   wc: {
     help: 'count lines, words and characters (-l lines only)',
     run: (args, c, piped) => {
-      const { set, rest } = flags(args);
+      const o = opts('wc', args, 'l'); if (!('set' in o)) return o;
+      const { set, rest } = o;
       const r = input('wc', rest, c, piped); if (!Array.isArray(r)) return r;
       const words = r.reduce((n, l) => n + l.split(/\s+/).filter(Boolean).length, 0);
       const chars = r.reduce((n, l) => n + l.length + 1, 0);
@@ -207,16 +245,18 @@ export const COMMANDS: Record<string, Cmd> = {
   sort: {
     help: 'sort lines (-r reverse, -n by number)',
     run: (args, c, piped) => {
-      const { set, rest } = flags(args);
+      const o = opts('sort', args, 'rn'); if (!('set' in o)) return o;
+      const { set, rest } = o;
       const r = input('sort', rest, c, piped); if (!Array.isArray(r)) return r;
-      const s = [...r].sort(set.has('n') ? (a, b) => parseFloat(a) - parseFloat(b) : (a, b) => a.localeCompare(b));
+      const s = [...r].sort(set.has('n') ? (a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0) : (a, b) => a.localeCompare(b));
       return ok(set.has('r') ? s.reverse() : s);
     },
   },
   uniq: {
     help: 'drop repeated lines next to each other (-c count them)',
     run: (args, c, piped) => {
-      const { set, rest } = flags(args);
+      const o = opts('uniq', args, 'c'); if (!('set' in o)) return o;
+      const { set, rest } = o;
       const r = input('uniq', rest, c, piped); if (!Array.isArray(r)) return r;
       const out: [string, number][] = [];
       for (const l of r) { const last = out[out.length - 1]; if (last && last[0] === l) last[1]++; else out.push([l, 1]); }
@@ -226,9 +266,9 @@ export const COMMANDS: Record<string, Cmd> = {
   find: {
     help: 'find by name: find [FOLDER] [-name "*.md"] [-type f|d]',
     run: (args, c) => {
-      let dir = '.', name: RegExp | null = null, type: string | null = null;
+      let dir = '.', name: string | null = null, type: string | null = null;
       for (let i = 0; i < args.length; i++) {
-        if (args[i] === '-name') { const p = args[++i]; if (p === undefined) return fail('find: -name needs a pattern'); name = glob(p); }
+        if (args[i] === '-name') { const p = args[++i]; if (p === undefined) return fail('find: -name needs a pattern'); name = p; }
         else if (args[i] === '-type') { type = args[++i] ?? null; if (type !== 'f' && type !== 'd') return fail('find: -type is f or d'); }
         else dir = args[i];
       }
@@ -239,7 +279,7 @@ export const COMMANDS: Record<string, Cmd> = {
       const show = (p: string) => (root === '/' ? (typed === '/' ? p : `${typed}${p}`) : `${typed}${p.slice(root.length)}`); // as typed, like find does
       walk(c.fs, root, (p, kind) => {
         if (type && (type === 'f') !== (kind === 'file')) return;
-        if (name && !name.test(p.split('/').pop()!)) return;
+        if (name !== null && !globMatch(name, p.split('/').pop()!)) return;
         out.push(show(p));
       });
       return ok(out);
@@ -320,7 +360,8 @@ export const COMMANDS: Record<string, Cmd> = {
   },
   kill: {
     help: 'close a window by its PID (see ps)',
-    run: ([pid], c) => {
+    run: (args, c) => {
+      const pid = args.find((a) => !a.startsWith('-')); // kill -9 3: the signal does not matter here
       const w = c.sys?.windows.find((p) => p.id.split('-').pop() === pid);
       return w ? { out: [`Closed ${w.title} (${pid})`], close: w.id } : fail(`kill: ${pid ?? ''}: no such window (ps lists them)`);
     },
@@ -362,11 +403,12 @@ export function run(line: string, ctx: Ctx): Result {
   let r: Result = ok();
   let piped: string[] | undefined;
   let name = '';
-  for (const [cmdName, ...args] of stages) {
+  for (const [i, [cmdName, ...args]] of stages.entries()) {
     name = cmdName;
+    const here = i < stages.length - 1 ? { ...ctx, piped: true } : ctx;
     const cmd = Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : undefined;
     if (!cmd) return fail(`kagesh: command not found: ${name}`);
-    try { r = cmd.run(args, ctx, piped); } catch (e) { return failure(name, e); }
+    try { r = cmd.run(args, here, piped); } catch (e) { return failure(name, e); }
     if (r.err) return r;
     piped = r.out;
   }

@@ -155,10 +155,10 @@ export function reduce(s: State, a: Action): State {
     case 'hydrate':
       return hydrate(s, a.data);
     case 'open':
-      return open(s, a.app, a.title);
+      return s.order.length >= MAX_WINDOWS ? s : open(s, a.app, a.title); // the same cap as a saved layout
     case 'launch': {
       const existing = [...s.order].reverse().find((id) => s.windows[id].app === a.app);
-      return existing ? raise(unminimize(s, existing), existing) : open(s, a.app, a.title);
+      return existing ? raise(unminimize(s, existing), existing) : s.order.length >= MAX_WINDOWS ? s : open(s, a.app, a.title);
     }
     case 'focus':
       return raise(unminimize(s, a.id), a.id);

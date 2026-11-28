@@ -75,7 +75,8 @@ export function Terminal() {
     const ctx = { fs: useVfs.getState().fs, cwd, history: [...history, line].filter(Boolean), dojoUrl: DOJO_URL, storage, sys: readSys() };
     const r = useVfs.getState().mutate(() => run(line, ctx));
     const echo: Line = { text: `${prompt(cwd)} ${line}`, kind: 'cmd' };
-    setLines((ls) => (r.clear ? [] : [...ls, echo, ...r.out.map((text) => ({ text, kind: r.err ? 'err' as const : 'out' as const }))].slice(-MAX_LINES)));
+    const shown = r.out.slice(-MAX_LINES); // a huge output only keeps what the screen keeps
+    setLines((ls) => (r.clear ? [] : [...ls, echo, ...shown.map((text) => ({ text, kind: r.err ? 'err' as const : 'out' as const }))].slice(-MAX_LINES)));
     if (r.cwd) setCwd(r.cwd);
     if (line.trim()) setHistory((h) => [...h, line].slice(-MAX_HISTORY));
     setHist(null);

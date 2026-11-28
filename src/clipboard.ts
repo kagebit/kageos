@@ -12,7 +12,7 @@ export async function readText(): Promise<string | null> {
 
 /** The text selected on the page, or inside the focused input or textarea. */
 export function selectedText(el: Element | null = document.activeElement): string {
-  if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+  if ((el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) && el.isConnected) {
     const { selectionStart: a, selectionEnd: b, value } = el;
     if (a !== null && b !== null && a !== b) return value.slice(a, b);
   }
@@ -20,8 +20,11 @@ export function selectedText(el: Element | null = document.activeElement): strin
 }
 
 /** Types text into an input or textarea at the caret, the way a paste would (React sees the change). */
+const TEXT_INPUTS = new Set(['text', 'search', 'url', 'email', 'tel', '']);
+
 export function insertText(el: Element | null, text: string): boolean {
-  if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) || el.readOnly || el.disabled) return false;
+  if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) || !el.isConnected || el.readOnly || el.disabled) return false;
+  if (el instanceof HTMLInputElement && !TEXT_INPUTS.has(el.type)) return false; // never into a slider, a checkbox or a file picker
   el.focus();
   const single = el instanceof HTMLInputElement ? text.replace(/\r?\n/g, ' ') : text;
   const start = el.selectionStart ?? el.value.length;

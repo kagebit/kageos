@@ -27,7 +27,7 @@ export function Monitor() {
   useVfs((s) => s.version);
   const storageMode = useVfs((s) => s.storage);
   const dispatch = useWm((s) => s.dispatch);
-  const windows = useWm(useShallow((s) => s.state.order.map((id) => s.state.windows[id])));
+  const windows = useWm(useShallow((s) => s.state.order.map((id) => s.state.windows[id]).filter(Boolean)));
   const [fps, setFps] = useState<number[]>([]);
   const [slow, setSlow] = useState(0);
   const [heap, setHeap] = useState<number[]>([]);
@@ -46,6 +46,7 @@ export function Monitor() {
     raf = requestAnimationFrame(tick);
     const every = setInterval(() => {
       const f = frames.current;
+      if (document.hidden) { f.n = 0; f.long = 0; f.last = 0; return; } // a hidden tab draws nothing: not a 0 fps reading
       const s = readSys();
       setSys(s);
       setFps((v) => [...v, f.n].slice(-POINTS));

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { appInfo } from '../apps';
 import { copyText, insertText, readText, selectAll, selectedText } from '../clipboard';
-import { useEditor } from '../apps/Notes';
+import { newName, useEditor } from '../apps/Notes';
 import { useVfs } from '../vfs/store';
 import { HOME } from '../vfs/core';
 import type { State } from '../wm/reducer';
@@ -30,9 +30,8 @@ const toggleFullscreen = () => (document.fullscreenElement ? document.exitFullsc
 export function newNote() {
   const { fs, mutate } = useVfs.getState();
   const dir = `${HOME}/notes`;
-  let n = 1;
-  while (fs.exists(`${dir}/untitled ${n}.md`)) n++;
-  const p = `${dir}/untitled ${n}.md`;
+  const names = new Set(fs.stat(dir)?.kind === 'dir' ? fs.list(dir).map((e) => e.name) : []);
+  const p = `${dir}/${newName(names)}`;
   mutate(() => { if (!fs.exists(dir)) fs.mkdir(dir, true); fs.write(p, ''); });
   useEditor.getState().open(p);
   launch('notes');
@@ -40,6 +39,7 @@ export function newNote() {
 
 function items(menu: Menu, s: State, say: (t: string) => void): MenuItem[] {
   const dispatch = useWm.getState().dispatch;
+  if (lastFocus && !lastFocus.isConnected) lastFocus = null; // its window was closed
   const id = s.focused;
   const win = id ? s.windows[id] : null;
   const body = () => (id ? document.querySelector(`[data-win="${id}"] .win-body`) : null);
@@ -94,7 +94,7 @@ export function MenuBar() {
   const tops = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
-    const track = (e: FocusEvent) => { if (!bar.current?.contains(e.target as Node)) lastFocus = e.target as Element; };
+    const track = (e: FocusEvent) => { if (!bar.current?.contains(e.target as Node) && !(e.target as Element).closest?.('.ctx-layer')) lastFocus = e.target as Element; };
     document.addEventListener('focusin', track);
     return () => document.removeEventListener('focusin', track);
   }, []);
@@ -102,15 +102,19 @@ export function MenuBar() {
     if (!open) return;
     const close = (e: PointerEvent) => { if (!bar.current?.contains(e.target as Node)) setOpen(null); };
     const esc = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') setOpen(null); };
+    const blur = () => setOpen(null);
     window.addEventListener('pointerdown', close, true);
     window.addEventListener('keydown', esc);
-    return () => { window.removeEventListener('pointerdown', close, true); window.removeEventListener('keydown', esc); };
+    window.addEventListener('blur', blur);
+    return () => { window.removeEventListener('pointerdown', close, true); window.removeEventListener('keydown', esc); window.removeEventListener('blur', blur); };
   }, [open]);
   useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(''), 2500); return () => clearTimeout(t); }, [note]);
 
+  /** Left and right: to the next menu, opened only if one was open already. */
   const move = (from: Menu, step: number) => {
     const next = MENUS[(MENUS.indexOf(from) + step + MENUS.length) % MENUS.length];
-    setByKeys(true); setOpen(next); tops.current[next]?.focus();
+    if (open) { setByKeys(true); setOpen(next); }
+    tops.current[next]?.focus();
   };
   const topKey = (e: KeyboardEvent, m: Menu) => {
     if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setByKeys(true); setOpen(m); }
@@ -132,12 +136,17 @@ export function MenuBar() {
                 className={`mb-item${open === m ? ' on' : ''}`}
                 onMouseDown={(e) => e.preventDefault()} // keep the keyboard where it was, so Edit acts on it
                 onClick={() => { setByKeys(false); setOpen(open === m ? null : m); }}
-                onMouseEnter={() => { if (open && open !== m) setOpen(m); }}
+                onMouseEnter={() => { if (open && open !== m) { setByKeys(false); setOpen(m); } }}
                 onKeyDown={(e) => topKey(e, m)}>{m}</button>
               {open === m && (
                 <MenuList items={items(m, state, setNote)} label={m} className="menu mb-drop" autoFocus={byKeys}
                   onKey={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); move(m, 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); move(m, -1); } }}
-                  onDone={(ran) => { setOpen(null); if (!ran && byKeys) tops.current[m]?.focus(); }} />
+                  onDone={(ran) => {
+                    setOpen(null);
+                    if (!byKeys) return; // with the mouse the keyboard never left the app
+                    if (!ran) tops.current[m]?.focus();
+                    else if (lastFocus?.isConnected) (lastFocus as HTMLElement).focus?.(); // back where the user was
+                  }} />
               )}
             </div>
           ))}
@@ -145,7 +154,9 @@ export function MenuBar() {
       </div>
       <div className="mb-right">
         {note && <span className="mb-note" role="status">{note}</span>}
-        {storage === 'memory' && <span className="mb-warn" title={warning} role="status">Not saved: memory only</span>}
+        {storage === 'memory'
+          ? <span className="mb-warn" title={warning} role="status">Not saved: memory only</span>
+          : warning && <span className="mb-warn" title={warning} role="status">Open in another tab</span>}
         <span className="mb-item">EN</span>
         <time className="clock" dateTime={now.toISOString()}><span className="date">{date}</span>{time}</time>
       </div>

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { MAX_TOTAL, Vfs } from '../vfs/core';
+import { MAX_TOTAL, Vfs, VfsError } from '../vfs/core';
 import { useVfs } from '../vfs/store';
 import { useWm } from '../wm/store';
 
@@ -11,7 +11,7 @@ export function Settings() {
   const warning = useVfs((s) => s.warning);
   const fs = useVfs((s) => s.fs);
   const [status, setStatus] = useState('');
-  const [confirm, setConfirm] = useState<'disk' | null>(null);
+  const [confirm, setConfirm] = useState<'disk' | 'restore' | null>(null);
   const picker = useRef<HTMLInputElement>(null);
 
   const replace = (next: Vfs, label: string) => {
@@ -28,12 +28,17 @@ export function Settings() {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     setStatus(`Saved ${a.download} to your Downloads`);
   };
+  /** Reads and checks the backup (shape, names, limits: see Vfs.fromJSON), then asks before replacing the disk. */
   const restore = async (file: File | undefined) => {
     if (!file) return;
     if (file.size > MAX_BACKUP) { setStatus('That file is too large to be a kageOS disk'); return; }
-    try { replace(Vfs.fromJSON(JSON.parse(await file.text())), `Restored the disk from ${file.name}`); }
-    catch { setStatus(`${file.name} is not a kageOS disk backup`); }
+    try {
+      const next = Vfs.fromJSON(JSON.parse(await file.text()));
+      setIncoming({ fs: next, name: file.name });
+      setConfirm('restore');
+    } catch (e) { setStatus(`${file.name} is not a kageOS disk backup${e instanceof VfsError ? ` (${e.message})` : ''}`); }
   };
+  const [incoming, setIncoming] = useState<{ fs: Vfs; name: string } | null>(null);
   const resetWindows = () => {
     const { state, dispatch } = useWm.getState();
     for (const id of [...state.order]) if (state.windows[id].app !== 'settings') dispatch({ type: 'close', id });
@@ -58,6 +63,13 @@ export function Settings() {
             <p id="set-c">Erase every file and start again with the welcome files? Download a backup first if you want to keep them.</p>
             <button autoFocus onClick={() => setConfirm(null)}>Cancel</button>
             <button className="danger" onClick={() => { setConfirm(null); replace(Vfs.seeded(), 'The disk is back to the welcome files'); }}>Erase and reset</button>
+          </div>
+        )}
+        {confirm === 'restore' && incoming && (
+          <div className="set-confirm" role="alertdialog" aria-labelledby="set-r" onKeyDown={(k) => { if (k.key === 'Escape') { setConfirm(null); setIncoming(null); } }}>
+            <p id="set-r">Replace every file with the {incoming.fs.count() - 1} entries of {incoming.name}? What is on the disk now is lost unless you download a backup first.</p>
+            <button autoFocus onClick={() => { setConfirm(null); setIncoming(null); }}>Cancel</button>
+            <button className="danger" onClick={() => { setConfirm(null); replace(incoming.fs, `Restored the disk from ${incoming.name}`); setIncoming(null); }}>Replace the disk</button>
           </div>
         )}
       </section>

@@ -3,7 +3,7 @@
 A desktop that lives in your browser: the home of every kagebit project. Inspired by classic desktop
 operating systems, with its own identity (Kage, the kagebit guardian, lives in the menu bar).
 
-**Status:** v0.1 in progress. Window manager, Dock, Terminal and Files work; the other apps are
+**Status:** v0.1.0. Window manager, Dock, Terminal and Files work; the other apps are
 placeholders. Look: "Consola nocturna" (`design/mockups/a-consola.html`).
 
 ## Run it
@@ -14,6 +14,9 @@ npm test           # reducer, virtual file system, shell (vitest)
 npm run build
 npx playwright test   # after the build: Terminal, Files, persistence, no network
 ```
+
+Serve the production build (`dist/`) as a single-page app: unknown paths without an extension, such as
+`/es/privacy/`, must answer with `index.html`. `public/_headers` holds the response headers for the host.
 
 ## Files stay in your browser
 The virtual disk lives in this browser's IndexedDB (`src/vfs/`). If IndexedDB is not available it runs in

@@ -1,0 +1,53 @@
+/* Scrolling pages (the phone gate and the policy pages) and the kagebit kit's footer and policy body,
+   ported from _hq/kit/site/*.astro with the same class names. Colours come from tokens.css via --kit-*. */
+:root {
+  --kit-fg: var(--text); --kit-muted: var(--muted); --kit-line: var(--line); --kit-accent: var(--accent);
+  --kit-surface: var(--surface-2); --kit-display: var(--font-ui); --kit-mono: var(--font-mono);
+  --kit-max: 960px; --kit-gutter: 24px;
+}
+.page { height: 100%; overflow-y: auto; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.6; user-select: text; }
+.page a { color: var(--text); }
+
+/* gate */
+.gate-main { max-width: 560px; margin: 0 auto; padding: 56px 24px 8px; }
+.gate-kage { width: 104px; height: 104px; }
+.gate h1 { margin: 20px 0 12px; font: 600 clamp(1.9rem, 1.3rem + 3vw, 2.6rem)/1.1 var(--font-ui); letter-spacing: -0.03em; text-wrap: balance; }
+.gate-body { color: var(--text); text-wrap: pretty; }
+.gate-what { margin-top: 12px; color: var(--muted); text-wrap: pretty; }
+.gate-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.gate-actions button { min-height: 44px; padding: 0 18px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+.gate-enter { background: var(--kage-soft); color: var(--ink); }
+.gate-lang { border: 1px solid var(--line); color: var(--text); }
+
+/* policy pages */
+.legal-top { max-width: var(--kit-max); margin-inline: auto; padding: 20px var(--kit-gutter) 0; }
+.legal-top a { font-weight: 600; text-decoration: none; }
+
+/* kit: footer */
+.kit-foot { margin-top: 64px; border-top: 1px solid var(--kit-line, rgb(128 128 128 / 0.3)); }
+.kit-in { max-width: var(--kit-max, 1200px); margin-inline: auto; padding: 40px var(--kit-gutter, 24px) 48px; display: grid; gap: 32px; }
+.kit-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 767px) { .kit-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kit-title { margin: 0 0 8px; font: 600 0.875rem/1.4 var(--kit-display, inherit); color: var(--kit-fg, inherit); }
+.kit-foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.kit-foot a { display: inline-block; min-height: 24px; padding-block: 3px; font-size: 0.875rem; line-height: 1.25rem; color: var(--kit-muted, inherit); text-decoration: none; }
+.kit-foot a:hover { color: var(--kit-fg, inherit); text-decoration: underline; text-decoration-color: var(--kit-accent, currentColor); text-underline-offset: 0.2em; }
+.kit-note { margin: 0; font-size: 0.8125rem; line-height: 1.25rem; color: var(--kit-muted, inherit); max-width: 70ch; }
+
+/* kit: policy body */
+.kit-legal { max-width: 72ch; margin-inline: auto; padding: 48px var(--kit-gutter, 24px) 0; color: var(--kit-fg, inherit); line-height: 1.65; }
+.kit-legal h1 { margin: 0 0 16px; font: 700 clamp(2rem, 1.5rem + 2vw, 2.75rem)/1.1 var(--kit-display, inherit); letter-spacing: -0.02em; text-wrap: balance; }
+.kit-alt { margin: 0 0 24px; font-size: 0.875rem; }
+.kit-alt a, .kit-legal a { color: var(--kit-fg, inherit); text-decoration: underline; text-decoration-color: var(--kit-accent, currentColor); text-underline-offset: 0.2em; }
+.kit-draft { margin: 0 0 32px; padding: 12px 16px; border-left: 3px solid var(--kit-accent, currentColor); background: var(--kit-surface, transparent); font-size: 0.9375rem; }
+.kit-legal h2 { margin: 48px 0 12px; font: 600 1.5rem/1.25 var(--kit-display, inherit); text-wrap: balance; }
+.kit-legal p, .kit-legal ul { margin: 0 0 16px; text-wrap: pretty; }
+.kit-legal li { margin-bottom: 6px; }
+.kit-legal code { font: 0.9em/1 var(--kit-mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+
+/* About app: the same footer inside a window */
+.about { height: 100%; overflow: auto; padding: 24px; user-select: text; }
+.about h2 { font-size: 18px; margin-bottom: 8px; }
+.about p { color: var(--muted); max-width: 60ch; }
+.about .kit-foot { margin-top: 24px; }
+.about .kit-in { padding: 24px 0 0; }

@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 // Fonts: OFL, bundled from @fontsource and served from this origin (no CDN).
 import '@fontsource/geist/400.css';
@@ -8,20 +8,33 @@ import '@fontsource/geist-mono/400.css';
 import './styles/tokens.css';
 import './styles/app.css';
 import './styles/apps.css';
+import './styles/pages.css';
 import { Desktop } from './components/Desktop';
+import { Gate, isSmallOrTouchOnly } from './components/Gate';
+import { pickLang } from './i18n';
+import { LegalView, findLegal } from './legal/LegalView';
 import { initVfs } from './vfs/store';
-import { useWm } from './wm/store';
+import { startLayoutPersistence, useWm } from './wm/store';
 
-// The file system comes first (IndexedDB, or memory with a warning), then the desktop.
-await initVfs();
+const root = createRoot(document.getElementById('root')!);
+const legal = findLegal(location.pathname);
 
-// Until the boot screen exists (v1.0), the desktop opens with Files and Terminal, as in the chosen mockup.
-const { dispatch } = useWm.getState();
-dispatch({ type: 'launch', app: 'files', title: 'Files' });
-dispatch({ type: 'launch', app: 'terminal', title: 'Terminal' });
+function App() {
+  const lang = new URLSearchParams(location.search).get('lang') === 'es' ? 'es' : pickLang();
+  const [entered, setEntered] = useState(() => !isSmallOrTouchOnly());
+  return entered ? <Desktop /> : <Gate lang={lang} onEnter={() => setEntered(true)} />;
+}
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <Desktop />
-  </StrictMode>,
-);
+if (legal) {
+  root.render(<StrictMode><LegalView {...legal} /></StrictMode>);
+} else {
+  // The file system first (IndexedDB, or memory with a warning), then the last window layout.
+  await initVfs();
+  if (!startLayoutPersistence()) {
+    // First visit: the desktop opens with Files and Terminal, as in the chosen mockup.
+    const { dispatch } = useWm.getState();
+    dispatch({ type: 'launch', app: 'files', title: 'Files' });
+    dispatch({ type: 'launch', app: 'terminal', title: 'Terminal' });
+  }
+  root.render(<StrictMode><App /></StrictMode>);
+}

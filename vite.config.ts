@@ -27,5 +27,5 @@ export default defineConfig({
   plugins: [react(), csp()],
   // No data: URLs: small font files would otherwise be inlined, and the CSP only allows 'self'.
   build: { assetsInlineLimit: 0 },
-  test: { include: ['test/**/*.test.ts'], environment: 'node' },
+  test: { include: ['test/**/*.test.{ts,tsx}'], environment: 'node' },
 });

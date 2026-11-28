@@ -1,0 +1,29 @@
+/* Variant A · Consola nocturna (chosen 2026-11-28). Every colour the UI uses is a variable here, so a light
+   theme can later be one more [data-theme] block without touching components. */
+:root {
+  /* brand (from _hq/brand/tokens.css) */
+  --ink: #0B0B10; --paper: #F4EFE6; --night: #141B3D; --kage: #7C5CFF; --kage-soft: #A99BFF;
+  --scarf: #FF3B5C; --safe: #22C55E; --warn: #F5B700;
+
+  --font-ui: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --radius-win: 12px; --radius-app: 13px; --radius-dock: 20px;
+}
+
+:root[data-theme="dark"] {
+  --bg: var(--night);
+  --menubar: rgb(11 11 16 / 0.92);
+  --surface: #111118;            /* window body: ink lifted one step */
+  --surface-2: #181823;          /* sidebars, Dock tiles */
+  --line: rgb(244 239 230 / 0.10);
+  --text: #ECE7DE;
+  --muted: #8F8CA3;
+  --accent: var(--kage-soft);
+  --accent-wash: rgb(169 155 255 / 0.12);
+  --accent-line: rgb(169 155 255 / 0.40);
+  --ctl-off: #2A2A36;            /* controls of inactive windows */
+  --shadow-win: 0 30px 70px -20px rgb(0 0 0 / 0.65);
+  --snap-fill: rgb(169 155 255 / 0.10);
+  --hill-1: #1A2149; --hill-2: #10163A; --hill-3: var(--ink); --moon: #222B5E;
+  --kage-body: var(--ink); --kage-rim: var(--kage-soft);
+}

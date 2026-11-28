@@ -1,0 +1,79 @@
+* { box-sizing: border-box; margin: 0; }
+html, body, #root { height: 100%; }
+body { overflow: hidden; background: var(--bg); color: var(--text); font: 400 13px/1.45 var(--font-ui); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+svg.ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.desktop { position: fixed; inset: 0; overflow: hidden; user-select: none; }
+
+/* wallpaper: night hills, a tiny Kage on a crest */
+.wall { position: absolute; inset: 0; }
+.wall .hills { position: absolute; inset: auto 0 0 0; width: 100%; height: 62%; }
+.wall .moon { position: absolute; left: 7%; top: 9%; width: 96px; height: 96px; border-radius: 50%; background: var(--moon); }
+.wall .tiny-kage { position: absolute; right: 12%; bottom: 36%; width: 34px; height: 34px; }
+
+/* menu bar */
+.menubar { position: absolute; inset: 0 0 auto 0; height: 32px; z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; background: var(--menubar); border-bottom: 1px solid var(--line); }
+.mb-left, .mb-right { display: flex; align-items: center; gap: 18px; }
+.mb-kage { width: 20px; height: 20px; }
+.mb-brand { font-weight: 600; letter-spacing: -0.01em; }
+.mb-app { font-weight: 600; }
+.mb-item { color: var(--muted); }
+.mb-right .mb-item { color: var(--text); }
+.mb-ico { width: 16px; height: 16px; color: var(--muted); }
+.clock { font-variant-numeric: tabular-nums; }
+.clock .date { color: var(--muted); margin-right: 6px; }
+
+/* snap silhouette */
+.snap-ghost { position: absolute; z-index: 900; border-radius: var(--radius-win); background: var(--snap-fill); border: 1px solid var(--accent-line); pointer-events: none; }
+
+/* windows: the outer frame is positioned by hand (transform), the inner one is animated by Motion */
+.win-frame { position: absolute; left: 0; top: 0; will-change: transform; }
+.win { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-win); box-shadow: var(--shadow-win); transform-origin: 50% 100%; }
+.win.focused { border-color: var(--accent-line); }
+.win.maximized, .win.snapped { border-radius: 0; }
+.titlebar { position: relative; height: 36px; flex: none; display: flex; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--line); touch-action: none; }
+.controls { display: flex; gap: 8px; align-items: center; z-index: 1; }
+.title { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 500; color: var(--muted); pointer-events: none; }
+.focused .title { color: var(--text); }
+/* window controls (decided in the direction): three shapes, glyph always visible */
+.ctl { display: inline-grid; place-items: center; height: 14px; font: 700 11px/1 var(--font-ui); color: var(--ink); }
+.ctl.close { width: 14px; border-radius: 50%; background: var(--scarf); }
+.ctl.min { width: 22px; border-radius: 7px; background: var(--warn); }
+.ctl.max { width: 14px; border-radius: 4px; background: var(--safe); }
+.win:not(.focused) .ctl { background: var(--ctl-off); color: var(--muted); }
+.ctl::before { content: ""; position: absolute; inset: -6px; } /* a 26 px hit area around 14 px dots */
+.ctl { position: relative; }
+.win-body { flex: 1; min-height: 0; overflow: auto; }
+
+/* resize handles: 6 px strips on the edges, 14 px squares on the corners */
+.edge { position: absolute; z-index: 2; touch-action: none; }
+.edge.n, .edge.s { left: 14px; right: 14px; height: 6px; cursor: ns-resize; }
+.edge.n { top: -3px; } .edge.s { bottom: -3px; }
+.edge.e, .edge.w { top: 14px; bottom: 14px; width: 6px; cursor: ew-resize; }
+.edge.e { right: -3px; } .edge.w { left: -3px; }
+.edge.ne, .edge.nw, .edge.se, .edge.sw { width: 14px; height: 14px; }
+.edge.ne { top: -4px; right: -4px; cursor: nesw-resize; } .edge.sw { bottom: -4px; left: -4px; cursor: nesw-resize; }
+.edge.nw { top: -4px; left: -4px; cursor: nwse-resize; } .edge.se { bottom: -4px; right: -4px; cursor: nwse-resize; }
+
+/* placeholder content until each app arrives */
+.placeholder { height: 100%; display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--muted); text-align: center; padding: 24px; }
+.placeholder svg.ico { width: 40px; height: 40px; color: var(--accent); }
+.placeholder strong { color: var(--text); font-size: 15px; font-weight: 600; }
+.placeholder code { font-family: var(--font-mono); font-size: 12px; }
+
+/* Dock */
+.dock { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; z-index: 1000; display: flex; align-items: flex-end; gap: 8px; height: 72px; padding: 0 10px 8px; }
+.dock-bg { position: absolute; inset: auto 0 0 0; height: 64px; background: rgb(11 11 16 / 0.94); border: 1px solid var(--line); border-radius: var(--radius-dock); }
+.dock-app { position: relative; display: grid; place-items: center; flex: none; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-app); color: var(--text); }
+.dock-app:hover { border-color: var(--accent-line); }
+.dock-app.guard { color: var(--accent); }
+.dock-app .dot { position: absolute; bottom: -8px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--accent); }
+.dock-app .tip { position: absolute; bottom: calc(100% + 10px); left: 50%; translate: -50% 0; padding: 4px 8px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 120ms; }
+.dock-app:hover .tip, .dock-app:focus-visible .tip { opacity: 1; }
+.dock-sep { position: relative; width: 1px; height: 40px; margin: 0 2px 4px; background: var(--line); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-app .tip { transition: none; }
+}

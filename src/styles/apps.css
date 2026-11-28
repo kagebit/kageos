@@ -50,3 +50,5 @@
 .confirm-actions button { padding: 5px 12px; border: 1px solid var(--line); border-radius: 7px; cursor: pointer; }
 .confirm-actions .danger { border-color: var(--scarf); color: var(--scarf); }
 .files:focus { outline: none; }
+.term-input:focus-within { box-shadow: inset 2px 0 0 var(--accent); }
+.term-screen:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }

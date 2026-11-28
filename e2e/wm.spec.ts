@@ -50,3 +50,15 @@ test('About shows the policies', async ({ page }) => {
   await dock(page, 'About').click();
   await expect(win(page, 'About').getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy/');
 });
+
+test('a click on the title bar of a maximized window leaves it maximized; a double-click restores it', async ({ page }) => {
+  await page.goto('/');
+  const t = win(page, 'Terminal');
+  await t.getByRole('button', { name: 'Maximize Terminal' }).click();
+  await expect(t.getByRole('button', { name: 'Restore Terminal' })).toBeVisible();
+  const bar = t.locator('.titlebar');
+  await bar.click({ position: { x: 400, y: 18 } });
+  await expect(t.getByRole('button', { name: 'Restore Terminal' })).toBeVisible();
+  await bar.dblclick({ position: { x: 400, y: 18 } });
+  await expect(t.getByRole('button', { name: 'Maximize Terminal' })).toBeVisible();
+});

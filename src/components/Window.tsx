@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent as RPointerEvent } from 'react';
+import { useEffect, useRef, type PointerEvent as RPointerEvent } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { appInfo } from '../apps';
 import { FADE, MINIMIZE, WINDOW } from '../motion/springs';
@@ -12,7 +12,8 @@ import { About } from '../apps/About';
 const EDGES: Edge[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 type Snap = ReturnType<typeof snapTarget>;
 
-interface Gesture { kind: 'move' | 'resize'; edge?: Edge; px: number; py: number; start: Rect; last: Rect; snap: Snap }
+interface Gesture { kind: 'move' | 'resize'; edge?: Edge; pointer: number; px: number; py: number; start: Rect; last: Rect; snap: Snap; moved: boolean }
+const THRESHOLD = 4; // px before a press on the title bar becomes a drag (a click or double-click is not one)
 
 /** Drag and resize follow the pointer 1:1 by writing the frame's transform directly (no React render,
  *  no spring); the reducer gets one action when the pointer is released. */
@@ -23,6 +24,8 @@ export function WindowView({ win, z, focused, onSnapPreview }: { win: Win; z: nu
   const g = useRef<Gesture | null>(null);
   const reduced = useReducedMotion() ?? false;
   const minimized = win.state === 'minimized';
+  // Closed in the middle of a drag (Alt+W): do not leave the snap silhouette behind.
+  useEffect(() => () => { if (g.current) onSnapPreview(null); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const paint = (r: Rect) => {
     const el = frame.current!;
@@ -36,20 +39,24 @@ export function WindowView({ win, z, focused, onSnapPreview }: { win: Win; z: nu
     e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     if (!focused) dispatch({ type: 'focus', id: win.id });
-    let start: Rect = { x: win.x, y: win.y, w: win.w, h: win.h };
-    if (kind === 'move' && win.state !== 'normal' && win.restore) {
-      // Grabbing a maximized or snapped window: it gets its normal size back under the pointer.
-      start = clampRect({ ...win.restore, x: e.clientX - win.restore.w / 2, y: e.clientY - 18 }, vp);
-      paint(start);
-    }
-    g.current = { kind, edge, px: e.clientX, py: e.clientY, start, last: start, snap: null };
+    const start: Rect = { x: win.x, y: win.y, w: win.w, h: win.h };
+    g.current = { kind, edge, pointer: e.pointerId, px: e.clientX, py: e.clientY, start, last: start, snap: null, moved: false };
   };
 
   const track = (e: RPointerEvent) => {
     const s = g.current;
-    if (!s) return;
-    const dx = e.clientX - s.px;
-    const dy = e.clientY - s.py;
+    if (!s || e.pointerId !== s.pointer) return; // a second finger or pen does not take over
+    let dx = e.clientX - s.px;
+    let dy = e.clientY - s.py;
+    if (!s.moved) {
+      if (Math.hypot(dx, dy) < THRESHOLD) return;
+      s.moved = true;
+      if (s.kind === 'move' && win.state !== 'normal' && win.restore) {
+        // Dragging a maximized or snapped window: it gets its normal size back under the pointer.
+        s.start = clampRect({ ...win.restore, x: e.clientX - win.restore.w / 2, y: e.clientY - 18 }, vp);
+        s.px = e.clientX; s.py = e.clientY; dx = 0; dy = 0;
+      }
+    }
     s.last = s.kind === 'move'
       ? clampRect({ ...s.start, x: s.start.x + dx, y: s.start.y + dy }, vp)
       : clampRect(resizeRect(s.start, s.edge!, dx, dy, vp), vp);
@@ -60,11 +67,14 @@ export function WindowView({ win, z, focused, onSnapPreview }: { win: Win; z: nu
     }
   };
 
-  const end = () => {
+  const end = (e: RPointerEvent) => {
     const s = g.current;
-    if (!s) return;
+    if (!s || e.pointerId !== s.pointer) return;
     g.current = null;
     onSnapPreview(null);
+    if (!s.moved) return; // a click: nothing to do (double-click maximizes on its own)
+    if (e.type === 'pointercancel') { paint(win); return; } // the system took the pointer: put it back
+    if ((s.snap === 'max' && win.state === 'maximized') || (s.snap && win.state === `snapped-${s.snap}`)) { paint(win); return; } // already there
     if (s.kind === 'resize') dispatch({ type: 'resize', id: win.id, edge: s.edge!, start: s.start, ...resizeDelta(s) });
     else if (s.snap === 'left' || s.snap === 'right') dispatch({ type: 'snap', id: win.id, side: s.snap });
     else if (s.snap === 'max') dispatch({ type: 'maximize', id: win.id });
@@ -86,6 +96,7 @@ export function WindowView({ win, z, focused, onSnapPreview }: { win: Win; z: nu
         className={`win${focused ? ' focused' : ''}${win.state === 'maximized' ? ' maximized' : ''}${win.state.startsWith('snapped') ? ' snapped' : ''}`}
         aria-label={title}
         aria-hidden={minimized || undefined}
+        inert={minimized}
         initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6, y: 40 }}
         animate={minimized
           ? (reduced ? { opacity: 0 } : { opacity: 0, scale: 0.12, x: tx, y: ty })

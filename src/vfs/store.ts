@@ -13,10 +13,14 @@ interface VfsStore {
 }
 
 let backend: Storage | null = null;
+const SAVE_FAILED = 'Your files could not be saved in this browser (storage full or blocked): changes are kept in memory only until the page reloads.';
+const OPEN_TIMEOUT = 2000; // IndexedDB that never answers must not leave a blank page
 let timer: ReturnType<typeof setTimeout> | undefined;
 const saveSoon = (fs: Vfs) => {
   clearTimeout(timer);
-  timer = setTimeout(() => { void backend?.save(fs); }, 250);
+  timer = setTimeout(() => {
+    backend?.save(fs).catch(() => useVfs.setState({ storage: 'memory', warning: SAVE_FAILED })); // full or blocked: say so
+  }, 250);
 };
 
 export const useVfs = create<VfsStore>((set, get) => ({
@@ -35,10 +39,10 @@ export const useVfs = create<VfsStore>((set, get) => ({
 }));
 
 export async function initVfs(): Promise<void> {
-  backend = await openStorage();
+  backend = await Promise.race([openStorage(), new Promise<null>((ok) => setTimeout(() => ok(null), OPEN_TIMEOUT))]) ?? await openStorage(undefined);
   const fs = await backend.load();
   useVfs.setState({ fs, storage: backend.mode, warning: backend.warning, ready: true, version: useVfs.getState().version + 1 });
-  if (typeof window !== 'undefined') window.addEventListener('pagehide', () => { void backend?.save(useVfs.getState().fs); });
+  if (typeof window !== 'undefined') window.addEventListener('pagehide', () => { backend?.save(useVfs.getState().fs).catch(() => {}); });
 }
 
 /** Where Files should open next (set by the Terminal's open command). */

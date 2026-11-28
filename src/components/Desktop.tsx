@@ -53,8 +53,9 @@ export function Desktop() {
       <MenuBar />
       <main aria-label="Desktop">
         <AnimatePresence>
-          {state.order.map((id, i) => (
-            <WindowView key={id} win={state.windows[id]} z={10 + i} focused={state.focused === id} onSnapPreview={setSnap} />
+          {/* A stable DOM order (creation): raising a window only changes its z-index, so focus inside stays put. */}
+          {Object.values(state.windows).map((w) => (
+            <WindowView key={w.id} win={w} z={10 + state.order.indexOf(w.id)} focused={state.focused === w.id} onSnapPreview={setSnap} />
           ))}
         </AnimatePresence>
       </main>

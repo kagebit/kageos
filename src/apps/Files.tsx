@@ -12,6 +12,9 @@ const PLACES = [
 ];
 const join = (dir: string, name: string) => (dir === '/' ? `/${name}` : `${dir}/${name}`);
 const parent = (p: string) => resolvePath(p, '..');
+// The path being dragged from a Files window in this page. A drop that carries our type but did not start
+// here (another site can set any type) is ignored.
+let dragging: string | null = null;
 const msg = (e: unknown) => (e instanceof VfsError ? e.message : 'something went wrong');
 
 function uniqueName(names: Set<string>, base: string) {
@@ -32,6 +35,7 @@ export function Files() {
   const [over, setOver] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  const renameDone = useRef(false);
 
   // The Terminal's open command points Files somewhere.
   useEffect(() => { setPath(nav.path); setSelected(nav.select ?? null); }, [nav.seq]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -44,7 +48,7 @@ export function Files() {
     try { mutate(fn); setStatus(label); } catch (e) { setStatus(msg(e)); }
   };
   // Keep the keyboard in Files after the list changes (the focused item may have gone), so Ctrl+V still works.
-  const go = (p: string) => { setPath(p); setSelected(null); setRenaming(null); setStatus(''); root.current?.focus(); };
+  const go = (p: string) => { setPath(p); setSelected(null); setRenaming(null); setConfirming(null); setStatus(''); root.current?.focus(); };
   const openEntry = (e: Entry) => { if (e.kind === 'dir') go(join(path, e.name)); else setSelected(e.name); };
 
   const newItem = (kind: 'dir' | 'file') => {
@@ -61,7 +65,9 @@ export function Files() {
     const notes: string[] = [];
     for (const f of Array.from(list)) {
       if (f.size > MAX_IMPORT) { notes.push(`${f.name}: too large (max ${MAX_IMPORT / 1024} KB)`); continue; }
-      const text = await f.text(); // read in this browser only: no request is made
+      if (fs.exists(join(destDir, f.name))) { notes.push(`${f.name}: already exists, not replaced`); continue; }
+      let text: string;
+      try { text = await f.text(); } catch { notes.push(`${f.name}: could not be read (a folder?)`); continue; } // read in this browser only: no request is made
       if (text.includes('\u0000')) { notes.push(`${f.name}: not a text file`); continue; }
       try { mutate(() => fs.write(join(destDir, f.name), text)); notes.push(`Imported ${f.name}`); } catch (e) { notes.push(msg(e)); }
     }
@@ -69,14 +75,14 @@ export function Files() {
   };
 
   // ---------- drag and drop ----------
-  const dragStart = (e: DragEvent, name: string) => { e.dataTransfer.setData(MIME, join(path, name)); e.dataTransfer.effectAllowed = 'move'; };
+  const dragStart = (e: DragEvent, name: string) => { dragging = join(path, name); e.dataTransfer.setData(MIME, dragging); e.dataTransfer.effectAllowed = 'move'; };
   const dragOver = (e: DragEvent, target: string) => {
     if (e.dataTransfer.types.includes(MIME) || e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(target); }
   };
   const drop = (e: DragEvent, destDir: string) => {
     e.preventDefault(); e.stopPropagation(); setOver(null);
     const src = e.dataTransfer.getData(MIME);
-    if (src) move(src, destDir);
+    if (src) { if (src === dragging) move(src, destDir); dragging = null; }
     else if (e.dataTransfer.files.length) void importFiles(e.dataTransfer.files, destDir);
   };
 
@@ -87,11 +93,12 @@ export function Files() {
     const mod = e.ctrlKey || e.metaKey;
     if (e.key === 'Backspace' && path !== '/') { e.preventDefault(); go(parent(path)); }
     else if (e.key === 'F2' && selected) { e.preventDefault(); setRenaming(selected); }
-    else if (e.key === 'Delete' && selected) { e.preventDefault(); setConfirming(selected); }
+    else if (e.key === 'Delete' && selected) { e.preventDefault(); setConfirming(join(path, selected)); }
     else if (mod && e.key.toLowerCase() === 'x' && sel) { e.preventDefault(); nav.setCut(sel); setStatus(`Cut ${selected}: open a folder and press Ctrl+V`); }
     else if (mod && e.key.toLowerCase() === 'v' && nav.cut) { e.preventDefault(); move(nav.cut, path); nav.setCut(null); }
   };
 
+  const closeConfirm = () => { setConfirming(null); root.current?.focus(); };
   const sel = entries.find((x) => x.name === selected);
   return (
     <div className="files" onKeyDown={onKey} ref={root} tabIndex={-1}>
@@ -111,7 +118,7 @@ export function Files() {
           <button onClick={() => newItem('dir')}>New folder</button>
           <button onClick={() => newItem('file')}>New file</button>
           <button onClick={() => selected && setRenaming(selected)} disabled={!selected}>Rename</button>
-          <button onClick={() => selected && setConfirming(selected)} disabled={!selected}>Delete</button>
+          <button onClick={() => selected && setConfirming(join(path, selected))} disabled={!selected}>Delete</button>
           <button onClick={() => { if (selected) { nav.setCut(join(path, selected)); setStatus(`Cut ${selected}: open a folder and Paste`); } }} disabled={!selected}>Cut</button>
           <button onClick={() => { if (nav.cut) { move(nav.cut, path); nav.setCut(null); } }} disabled={!nav.cut}>Paste</button>
           <button onClick={() => fileInput.current?.click()}>Import…</button>
@@ -124,14 +131,19 @@ export function Files() {
               {renaming === e.name ? (
                 <form className="item editing" onSubmit={(ev) => {
                   ev.preventDefault();
+                  if (renameDone.current) return; // Enter, then the blur of the removed input: rename once
                   const next = String(new FormData(ev.currentTarget).get('name') ?? '');
-                  if (next && next !== e.name) act(`Renamed to ${next}`, () => fs.rename(join(path, e.name), next));
+                  if (next && next !== e.name) {
+                    try { mutate(() => fs.rename(join(path, e.name), next)); setStatus(`Renamed to ${next}`); } catch (err) { setStatus(msg(err)); return; } // keep editing
+                  }
+                  renameDone.current = true;
                   setRenaming(null); setSelected(next || e.name);
                 }}>
                   <span className={`glyph ${e.kind}`} aria-hidden="true" />
                   <input name="name" defaultValue={e.name} autoFocus aria-label={`New name for ${e.name}`}
-                    onKeyDown={(k) => { if (k.key === 'Escape') { k.stopPropagation(); setRenaming(null); } }}
-                    onBlur={(b) => b.currentTarget.form?.requestSubmit()} />
+                    onFocus={(f) => { renameDone.current = false; f.currentTarget.select(); }}
+                    onKeyDown={(k) => { if (k.key === 'Escape') { k.stopPropagation(); renameDone.current = true; setRenaming(null); root.current?.focus(); } }}
+                    onBlur={(b) => { if (!renameDone.current) b.currentTarget.form?.requestSubmit(); }} />
                 </form>
               ) : (
                 <button
@@ -140,6 +152,7 @@ export function Files() {
                   aria-label={`${e.kind === 'dir' ? 'Folder' : 'File'} ${e.name}`}
                   draggable
                   onDragStart={(d) => dragStart(d, e.name)}
+                  onDragEnd={() => { dragging = null; }}
                   onDragOver={e.kind === 'dir' ? (d) => dragOver(d, join(path, e.name)) : undefined}
                   onDrop={e.kind === 'dir' ? (d) => drop(d, join(path, e.name)) : undefined}
                   onClick={() => setSelected(e.name)}
@@ -161,15 +174,16 @@ export function Files() {
         )}
         <p className="files-status" role="status">{status}</p>
         {confirming && (
-          <div className="confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-t">
+          <div className="confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-t"
+            onKeyDown={(k) => { if (k.key === 'Escape') { k.stopPropagation(); closeConfirm(); } }}>
             <div className="confirm-box">
-              <p id="confirm-t">Delete <strong>{confirming}</strong>{entries.find((x) => x.name === confirming)?.kind === 'dir' ? ' and everything inside it' : ''}? This cannot be undone.</p>
+              <p id="confirm-t">Delete <strong>{confirming.split('/').pop()}</strong>{fs.stat(confirming)?.kind === 'dir' ? ' and everything inside it' : ''}? This cannot be undone.</p>
               <div className="confirm-actions">
-                <button autoFocus onClick={() => setConfirming(null)}>Cancel</button>
+                <button autoFocus onClick={closeConfirm}>Cancel</button>
                 <button className="danger" onClick={() => {
-                  const name = confirming;
-                  act(`Deleted ${name}`, () => fs.remove(join(path, name), true));
-                  setConfirming(null); setSelected(null);
+                  const target = confirming; // the full path chosen when the dialog opened
+                  act(`Deleted ${target.split('/').pop()}`, () => fs.remove(target, true));
+                  setSelected(null); closeConfirm();
                 }}>Delete</button>
               </div>
             </div>

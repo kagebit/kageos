@@ -6,7 +6,11 @@ import { useFilesNav, useVfs } from '../vfs/store';
 import { useWm } from '../wm/store';
 
 /** shell-dojo's address: a build-time setting until there is a domain (private repo link for now). */
-export const DOJO_URL = import.meta.env.VITE_SHELL_DOJO_URL || 'https://github.com/kagebit/shell-dojo';
+const DOJO_DEFAULT = 'https://github.com/kagebit/shell-dojo';
+const https = (v: unknown) => { try { return new URL(String(v)).protocol === 'https:'; } catch { return false; } };
+export const DOJO_URL: string = https(import.meta.env.VITE_SHELL_DOJO_URL) ? import.meta.env.VITE_SHELL_DOJO_URL : DOJO_DEFAULT; // https only
+const MAX_LINES = 1000; // the screen keeps the last lines only
+const MAX_HISTORY = 500;
 
 type Line = { text: string; kind: 'cmd' | 'out' | 'err' };
 const prompt = (cwd: string) => `you@kageos:${cwd === HOME ? '~' : cwd.startsWith(HOME + '/') ? '~' + cwd.slice(HOME.length) : cwd}$`;
@@ -42,9 +46,9 @@ export function Terminal() {
     const ctx = { fs: useVfs.getState().fs, cwd, history: [...history, line].filter(Boolean), dojoUrl: DOJO_URL, storage };
     const r = useVfs.getState().mutate(() => run(line, ctx));
     const echo: Line = { text: `${prompt(cwd)} ${line}`, kind: 'cmd' };
-    setLines((ls) => (r.clear ? [] : [...ls, echo, ...r.out.map((text) => ({ text, kind: r.err ? 'err' as const : 'out' as const }))]));
+    setLines((ls) => (r.clear ? [] : [...ls, echo, ...r.out.map((text) => ({ text, kind: r.err ? 'err' as const : 'out' as const }))].slice(-MAX_LINES)));
     if (r.cwd) setCwd(r.cwd);
-    if (line.trim()) setHistory((h) => [...h, line]);
+    if (line.trim()) setHistory((h) => [...h, line].slice(-MAX_HISTORY));
     setHist(null);
     setInput('');
     if (r.open) handleOpen(r.open);
@@ -67,6 +71,7 @@ export function Terminal() {
       const i = hist + 1;
       if (i >= history.length) { setHist(null); setInput(''); } else { setHist(i); setInput(history[i]); }
     } else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); setLines([]); }
+    else if (e.key === 'Escape') { e.currentTarget.blur(); screenRef.current?.focus(); } // Tab completes here, so Escape is the way out
   };
 
   return (
@@ -75,7 +80,7 @@ export function Terminal() {
         <span className="term-where">{prompt(cwd).slice(0, -1)}</span>
         <button className="term-dojo" onClick={(e) => { e.stopPropagation(); openTab(DOJO_URL); }}>Open shell-dojo ↗</button>
       </div>
-      <div className="term-screen" ref={screenRef} role="log" aria-label="Terminal output" aria-live="polite">
+      <div className="term-screen" ref={screenRef} tabIndex={-1} role="log" aria-label="Terminal output" aria-live="polite">
         {lines.map((l, i) => <div key={i} className={`term-line ${l.kind}`}>{l.text}</div>)}
         <div className="term-input">
           <span className="term-prompt" aria-hidden="true">{prompt(cwd)}</span>

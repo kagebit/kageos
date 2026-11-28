@@ -33,11 +33,15 @@ export async function openStorage(factory: IDBFactory | undefined = globalThis.i
   return {
     mode: 'indexeddb',
     async load() {
+      let data: unknown;
+      try { data = await req(tx('readonly').get(KEY)); } catch { return Vfs.seeded(); }
+      if (!data) return Vfs.seeded();
       try {
-        const data = await req(tx('readonly').get(KEY));
-        return data ? Vfs.fromJSON(data) : Vfs.seeded();
+        return Vfs.fromJSON(data);
       } catch {
-        return Vfs.seeded(); // a damaged snapshot: start again from the seed rather than not at all
+        // A damaged snapshot: keep a copy aside (never overwritten by the next save), then start from the seed.
+        try { await req(tx('readwrite').put(data, `${KEY}.damaged`)); } catch { /* best effort */ }
+        return Vfs.seeded();
       }
     },
     async save(fs) { await req(tx('readwrite').put(fs.toJSON(), KEY)); },

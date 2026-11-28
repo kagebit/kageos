@@ -1,0 +1,81 @@
+/* C · Kagebōshi: the bold one, from the portfolio's Sombra. Cold grey under a lamp, ink, indigo,
+   a red seal as the system menu, a Dock that is a vertical ink pillar, windows that cast long shadows. */
+:root {
+  --bg: #DFE4EA;
+  --surface: #EEF1F5;
+  --text: #0B0E14;
+  --muted: #465064;
+  --indigo: #26357F;
+  --seal: #C8102E;
+  --line: rgb(11 14 20 / 0.16);
+  --term-bg: #0B0E14; --term-fg: #E6E9EE; --term-muted: #98A1B0; --term-prompt: #A9B3FF;
+  --kage-body: #0B0E14; --kage-rim: #A9B3FF;
+}
+body { background: var(--bg); color: var(--text); font: 400 13px/1.45 "Hanken Grotesk", sans-serif; }
+
+/* the lamp is up-left: light pools there, every shadow falls down-right */
+.wall { background: radial-gradient(70% 80% at 14% 6%, #F6F8FA 0%, rgb(246 248 250 / 0) 62%); }
+.wall .kanji { position: absolute; right: -2%; top: -6%; font: 800 980px/1 "Shippori Mincho", serif; color: rgb(11 14 20 / 0.11); transform: skewX(-14deg) scaleY(1.06); transform-origin: bottom left; filter: blur(1.5px); user-select: none; }
+.wall .kage-shadow { position: absolute; left: 860px; bottom: 40px; width: 380px; height: 380px; opacity: .13; filter: brightness(0) blur(1px); transform: skewX(-48deg) scaleY(.42); transform-origin: bottom left; }
+
+.menubar { left: 76px; background: transparent; border-bottom: 1px solid var(--line); padding-left: 18px; }
+.seal { display: inline-grid; place-items: center; width: 24px; height: 24px; background: var(--seal); color: #F4F1EA; border-radius: 3px; font: 800 15px/1 "Shippori Mincho", serif; transform: rotate(-3deg); }
+.brand { font: 800 16px/1 "Shippori Mincho", serif; letter-spacing: -0.01em; }
+.mb-app, .mb-item { font: 600 11px/1 "Hanken Grotesk", sans-serif; text-transform: uppercase; letter-spacing: .12em; }
+.mb-app { color: var(--indigo); }
+.mb-item { color: var(--muted); }
+.clock .time { font: 800 18px/1 "Shippori Mincho", serif; }
+.date { font: 600 11px "Hanken Grotesk", sans-serif; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-right: 6px; }
+
+.win { background: var(--surface); border-radius: 2px; border-top: 3px solid var(--text); box-shadow: 16px 18px 0 rgb(11 14 20 / 0.16), 34px 40px 0 rgb(11 14 20 / 0.07); }
+.win.files { left: 800px; top: 70px; }
+.win.term { left: 196px; top: 214px; }
+.win:not(.active) { border-top-color: var(--muted); }
+.titlebar { justify-content: space-between; }
+.title { position: static; display: block; order: -1; font: 800 15px/1 "Shippori Mincho", serif; }
+.path { font: 500 12px "Hanken Grotesk", sans-serif; color: var(--muted); }
+.controls { order: 1; }
+.win:not(.active) .ctl { filter: grayscale(1); opacity: .55; }
+
+.term-body { margin: 0 10px 10px; border-radius: 2px; background: var(--term-bg); color: var(--term-fg); font: 400 13px/1.62 "Geist Mono", monospace; }
+.term-body .p { color: var(--term-prompt); }
+.term-body .m { color: var(--term-muted); }
+.term-body .k { color: var(--term-prompt); }
+.term-body .ascii { color: var(--term-fg); }
+.cursor { background: var(--seal); }
+
+.sidebar { border-right: 1px solid var(--line); }
+.side-h { font: 600 11px "Hanken Grotesk", sans-serif; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.side-i { font-weight: 500; }
+.side-i.on { color: var(--indigo); box-shadow: inset 3px 0 0 var(--seal); }
+.item { font-size: 12px; }
+.item.sel { color: var(--indigo); font-weight: 600; }
+svg.big { --folder-fill: var(--bg); --folder-line: var(--text); }
+.item.sel svg.big { --folder-fill: var(--indigo); --folder-line: var(--indigo); }
+
+/* the Dock: a vertical ink pillar on the lit side */
+.dock { left: 0; top: 0; bottom: 0; width: 76px; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--text); padding: 0; }
+.app { color: #E6E9EE; border-radius: 2px; }
+.app.near { width: 52px; height: 52px; }
+.app.hot { width: 64px; height: 64px; background: rgb(169 179 255 / 0.14); }
+.app.open::after { right: -12px; top: 50%; translate: 0 -50%; width: 4px; height: 20px; border-radius: 0; background: var(--seal); }
+.app.guard { color: #A9B3FF; }
+.sep { width: 28px; height: 1px; align-self: center; margin: 4px 0; background: rgb(230 233 238 / 0.2); }
+
+@media (max-width: 600px) {
+  .phone { background: var(--bg); }
+  .ph-wall { background: radial-gradient(90% 60% at 10% 0%, #F6F8FA 0%, rgb(246 248 250 / 0) 70%); }
+  .ph-wall .kanji { position: absolute; right: -70px; top: 60px; font: 800 440px/1 "Shippori Mincho", serif; color: rgb(11 14 20 / 0.12); transform: skewX(-14deg); filter: blur(1px); }
+  .ph-top .brand { font-size: 18px; }
+  .ph-kage { margin-top: 70px; }
+  .phone h1 { font: 800 36px/1.12 "Shippori Mincho", serif; letter-spacing: -0.02em; }
+  .ph-sub { color: var(--muted); font-size: 15px; }
+  .mini { background: var(--surface); border-top: 3px solid var(--text); box-shadow: 10px 12px 0 rgb(11 14 20 / 0.14); }
+  .mini-bar { background: transparent; border-bottom: 1px solid var(--line); left: 14%; }
+  .mini-w { background: #fff; border-top: 2px solid var(--text); box-shadow: 5px 6px 0 rgb(11 14 20 / 0.14); }
+  .mini-w.w1 { z-index: 1; }
+  .mini-dock { inset: 0 auto 0 0; width: 12%; height: auto; background: var(--text); }
+  .projects li { border-bottom: 1px solid var(--line); font: 800 18px "Shippori Mincho", serif; }
+  .projects .n { font: 600 11px "Hanken Grotesk", sans-serif; letter-spacing: .1em; color: var(--seal); }
+  .projects .arr { font-family: "Hanken Grotesk", sans-serif; color: var(--indigo); }
+}

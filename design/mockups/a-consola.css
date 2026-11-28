@@ -1,0 +1,75 @@
+/* A · Consola nocturna: sober and dark. One surface family, hairlines, a single accent (kage-soft). */
+:root {
+  --bg: var(--night);
+  --surface: #111118;          /* ink lifted one step */
+  --surface-2: #181823;
+  --line: rgb(244 239 230 / 0.10);
+  --text: #ECE7DE;
+  --muted: #8F8CA3;
+  --accent: var(--kage-soft);
+  --kage-body: #0B0B10; --kage-rim: #A99BFF;
+}
+body { background: var(--bg); color: var(--text); font: 400 13px/1.45 "Geist", sans-serif; }
+
+.menubar { background: rgb(11 11 16 / 0.92); border-bottom: 1px solid var(--line); }
+.brand { font-weight: 600; letter-spacing: -0.01em; }
+.mb-app { font-weight: 600; }
+.mb-item { color: var(--muted); }
+.mb-right .mb-item, .clock { color: var(--text); font-variant-numeric: tabular-nums; }
+.date { color: var(--muted); margin-right: 6px; }
+.mb-ico { color: var(--muted); }
+
+.win { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 30px 70px -20px rgb(0 0 0 / 0.65), 0 2px 0 rgb(255 255 255 / 0.03) inset; }
+.win.term { border-color: rgb(169 155 255 / 0.35); }
+.titlebar { border-bottom: 1px solid var(--line); }
+.title { font-weight: 500; color: var(--muted); }
+.win.active .title { color: var(--text); }
+.path { color: var(--muted); font-weight: 400; }
+.win:not(.active) .ctl { background: #2A2A36; color: transparent; }
+
+.term-body { font: 400 13px/1.62 "Geist Mono", monospace; color: var(--text); }
+.term-body .p { color: var(--accent); }
+.term-body .m { color: var(--muted); }
+.term-body .k { color: var(--accent); }
+.term-body .ascii { color: var(--accent); }
+.cursor { background: var(--accent); }
+
+.sidebar { border-right: 1px solid var(--line); background: var(--surface-2); }
+.side-h { font: 500 11px/1 "Geist Mono", monospace; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.side-i { border-radius: 6px; color: var(--muted); }
+.side-i.on { background: rgb(169 155 255 / 0.12); color: var(--text); }
+.item { color: var(--muted); font-size: 12px; border-radius: 8px; }
+.item.sel { background: rgb(169 155 255 / 0.14); color: var(--text); }
+svg.big { --folder-fill: #1E2142; --folder-line: #5A5880; }
+.item.sel svg.big { --folder-line: var(--accent); }
+
+.dock { left: 50%; bottom: 14px; transform: translateX(-50%); background: rgb(11 11 16 / 0.94); border: 1px solid var(--line); border-radius: 20px; }
+.app { background: var(--surface-2); border: 1px solid var(--line); border-radius: 13px; color: var(--text); }
+.app.hot { border-color: rgb(169 155 255 / 0.5); }
+.app.open::after { bottom: -8px; left: 50%; translate: -50% 0; background: var(--accent); }
+.app.guard { color: var(--accent); }
+.sep { background: var(--line); }
+
+/* wallpaper: night hills, a tiny Kage on the middle one */
+.wall svg.hills { position: absolute; inset: auto 0 0 0; width: 100%; height: 62%; }
+.wall .moon { position: absolute; left: 7%; top: 9%; width: 96px; height: 96px; border-radius: 50%; background: #222B5E; }
+.wall .tiny-kage { position: absolute; left: 1238px; bottom: 318px; width: 34px; height: 34px; }
+
+/* phone */
+@media (max-width: 600px) {
+  .phone { background: var(--bg); }
+  .ph-wall svg { position: absolute; inset: auto 0 0 0; width: 100%; height: 46%; }
+  .ph-top { font-size: 15px; }
+  .ph-kage { width: 104px; height: 104px; }
+  .phone h1 { font: 600 32px/1.08 "Geist", sans-serif; letter-spacing: -0.03em; }
+  .ph-sub { color: var(--muted); font-size: 15px; }
+  .mini { background: #0F1430; border: 1px solid var(--line); border-radius: 14px; }
+  .mini-bar { background: #0B0B10; }
+  .mini-w { background: var(--surface); border: 1px solid var(--line); border-radius: 5px; }
+  .mini-w.w1 { border-color: rgb(169 155 255 / 0.45); z-index: 1; }
+  .mini-dock { background: #0B0B10; border: 1px solid var(--line); border-radius: 6px; }
+  .projects { border-top: 1px solid var(--line); }
+  .projects li { border-bottom: 1px solid var(--line); font-size: 16px; }
+  .projects .n { font: 400 12px "Geist Mono", monospace; color: var(--muted); }
+  .projects .arr { color: var(--accent); }
+}

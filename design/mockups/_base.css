@@ -1,0 +1,87 @@
+/* Shared geometry of the three mockups. Colour, type and surface live in each variant. */
+@font-face { font-family: "Geist"; font-weight: 400; src: url(fonts/geist-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 500; src: url(fonts/geist-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 600; src: url(fonts/geist-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 400; src: url(fonts/geist-mono-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 500; src: url(fonts/geist-mono-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 500; src: url(fonts/space-grotesk-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 700; src: url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 400; src: url(fonts/hanken-grotesk-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 500; src: url(fonts/hanken-grotesk-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 600; src: url(fonts/hanken-grotesk-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Shippori Mincho"; font-weight: 800; src: url(fonts/shippori-mincho-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Shippori Mincho"; font-weight: 800; src: url(fonts/shippori-mincho-107-800-normal.woff2) format("woff2"); unicode-range: U+5F71; }
+
+:root {
+  --ink: #0B0B10; --paper: #F4EFE6; --night: #141B3D; --kage: #7C5CFF;
+  --scarf: #FF3B5C; --safe: #22C55E; --warn: #F5B700;
+  --ink-soft: #4A4A57; --kage-ink: #5B3DF0; --kage-soft: #A99BFF;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { overflow: hidden; -webkit-font-smoothing: antialiased; }
+svg.ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- desktop ---------- */
+.desk { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+.wall { position: absolute; inset: 0; z-index: 0; }
+.menubar { position: absolute; inset: 0 0 auto 0; height: 32px; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
+.mb-left, .mb-right { display: flex; align-items: center; gap: 18px; }
+.sysmenu { display: inline-grid; place-items: center; }
+.sysmenu svg { width: 20px; height: 20px; }
+.mb-ico { width: 16px; height: 16px; }
+
+.win { position: absolute; z-index: 2; display: flex; flex-direction: column; overflow: hidden; }
+.win.files { left: 760px; top: 72px; width: 600px; height: 372px; }
+.win.term { left: 150px; top: 200px; width: 660px; height: 440px; z-index: 3; }
+.titlebar { position: relative; height: 36px; flex: none; display: flex; align-items: center; padding: 0 12px; }
+.controls { display: flex; gap: 8px; align-items: center; z-index: 1; }
+.title { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; white-space: pre; pointer-events: none; }
+/* Window controls (decision in the direction): three shapes, glyph always visible. */
+.ctl { display: inline-grid; place-items: center; height: 14px; font: 700 11px/1 "Geist", sans-serif; color: var(--ink); }
+.ctl.close { width: 14px; border-radius: 50%; background: var(--scarf); }
+.ctl.min { width: 22px; border-radius: 7px; background: var(--warn); }
+.ctl.max { width: 14px; border-radius: 4px; background: var(--safe); }
+.win-body { flex: 1; min-height: 0; }
+.term-body { padding: 16px 20px; white-space: pre; overflow: hidden; }
+.cursor { display: inline-block; width: .6em; }
+.files-body { display: grid; grid-template-columns: 168px 1fr; }
+.sidebar { display: flex; flex-direction: column; gap: 2px; padding: 14px 10px; }
+.side-h { padding: 4px 10px 8px; }
+.side-i { padding: 6px 10px; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); align-content: start; gap: 18px 8px; padding: 22px 18px; }
+.item { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 4px; text-align: center; }
+svg.big { width: 56px; height: 46px; fill: var(--folder-fill, none); stroke: var(--folder-line, currentColor); stroke-width: 1.6; stroke-linejoin: round; }
+svg.big.doc { width: 40px; height: 48px; }
+
+.dock { position: absolute; z-index: 4; display: flex; align-items: flex-end; gap: 8px; padding: 8px 10px; }
+.app { position: relative; display: grid; place-items: center; width: 48px; height: 48px; flex: none; }
+/* A frozen moment of the magnification: the pointer is over Files. */
+.app.near { width: 56px; height: 56px; }
+.app.hot { width: 68px; height: 68px; }
+.app.hot svg.ico { width: 32px; height: 32px; }
+.app.open::after { content: ""; position: absolute; width: 5px; height: 5px; border-radius: 50%; }
+.sep { width: 1px; align-self: stretch; margin: 6px 2px; }
+
+/* ---------- phone ---------- */
+.phone { display: none; }
+@media (max-width: 600px) {
+  .desk { display: none; }
+  body { overflow: auto; }
+  .phone { display: flex; position: relative; flex-direction: column; min-height: 100vh; padding: 20px 24px 32px; overflow: hidden; }
+  .phone > * { position: relative; z-index: 1; }
+  .phone .ph-wall { position: absolute; inset: 0; z-index: 0; }
+  .ph-top { display: flex; align-items: center; gap: 10px; }
+  .ph-kage { width: 120px; height: 120px; margin: 44px 0 18px; }
+  .phone h1 { text-wrap: balance; }
+  .ph-sub { margin-top: 12px; text-wrap: pretty; }
+  .mini { position: relative; height: 170px; margin: 26px 0 22px; overflow: hidden; }
+  .mini > span { position: absolute; display: block; }
+  .mini-bar { inset: 0 0 auto 0; height: 10px; }
+  .mini-w.w1 { left: 12%; top: 34%; width: 52%; height: 50%; }
+  .mini-w.w2 { left: 46%; top: 16%; width: 44%; height: 44%; }
+  .mini-dock { left: 26%; right: 26%; bottom: 8px; height: 14px; }
+  .projects { list-style: none; padding: 0; margin-top: auto; }
+  .projects li { display: flex; align-items: center; gap: 14px; min-height: 48px; }
+  .projects .arr { margin-left: auto; }
+}

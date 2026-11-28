@@ -34,4 +34,18 @@ describe('window layout persistence', () => {
     expect(w.x).toBeLessThanOrEqual(1024 - KEEP_VISIBLE);
     expect(w.y).toBeLessThanOrEqual(640 - 36);
   });
+  it('tampered snapshots: odd ids, duplicates, too many windows, a stale id counter', () => {
+    const data = JSON.parse(JSON.stringify(snapshot(moved)));
+    const id = data.order[0];
+    data.order = [id, id, '__proto__', 'bad id'];
+    data.windows['bad id'] = data.windows[id];
+    data.seq = 0;
+    const back = reduce(initialState(VP), { type: 'hydrate', data });
+    expect(back.order).toEqual([id]);
+    expect(back.seq).toBeGreaterThanOrEqual(Number(id.split('-').pop()));
+    const many = { windows: {} as Record<string, unknown>, order: [] as string[], seq: 0 };
+    for (let i = 1; i <= 80; i++) { many.order.push(`notes-${i}`); many.windows[`notes-${i}`] = { ...data.windows[id], id: `notes-${i}` }; }
+    expect(reduce(initialState(VP), { type: 'hydrate', data: many }).order.length).toBeLessThanOrEqual(50);
+  });
 });
+

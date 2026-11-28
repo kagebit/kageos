@@ -55,7 +55,8 @@ export const initialState = (vp: Viewport): State => ({ vp, windows: {}, order: 
 /** What is saved between visits (localStorage): the layout, not the viewport. */
 export const snapshot = (s: State) => ({ windows: s.windows, order: s.order, focused: s.focused, seq: s.seq });
 
-const STATES: WinState[] = ['normal', 'minimized', 'maximized', 'snapped-left', 'snapped-right'];
+const MAX_WINDOWS = 50;
+const STATES: WinState[] =['normal', 'minimized', 'maximized', 'snapped-left', 'snapped-right'];
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const str = (v: unknown, max = 64): v is string => typeof v === 'string' && v.length > 0 && v.length <= max;
 const isRect = (r: unknown): boolean => !!r && typeof r === 'object' && ['x', 'y', 'w', 'h'].every((k) => num((r as Record<string, unknown>)[k]));
@@ -68,10 +69,12 @@ function hydrate(s: State, data: unknown): State {
   const windows: Record<string, Win> = {};
   const order: string[] = [];
   for (const id of d.order as string[]) {
+    // ids look like "files-3"; no duplicates, no inherited keys, at most MAX_WINDOWS
+    if (!/^[a-z][a-z0-9-]{0,31}-\d{1,6}$/.test(id) || id in windows || order.length >= MAX_WINDOWS || !Object.hasOwn(saved, id)) continue;
     const w = saved[id];
     if (!w || !str(w.app, 32) || !str(w.title) || !isRect(w) || !STATES.includes(w.state as WinState)) continue;
     if (w.restore !== undefined && !isRect(w.restore)) continue;
-    if (w.prev !== undefined && !STATES.includes(w.prev)) continue;
+    if (w.prev !== undefined && (!STATES.includes(w.prev) || w.prev === 'minimized')) continue;
     const r = w.restore;
     windows[id] = { id, app: w.app, title: w.title, x: w.x as number, y: w.y as number, w: w.w as number, h: w.h as number, state: w.state as WinState, restore: r && { x: r.x, y: r.y, w: r.w, h: r.h }, prev: w.prev };
     order.push(id);
@@ -79,7 +82,8 @@ function hydrate(s: State, data: unknown): State {
   if (!order.length) return s;
   const visibleIds = order.filter((id) => windows[id].state !== 'minimized');
   const focused = str(d.focused) && visibleIds.includes(d.focused) ? d.focused : visibleIds.at(-1) ?? null;
-  const next: State = { vp: s.vp, windows, order, focused, seq: Math.max(s.seq, num(d.seq) ? Math.floor(d.seq) : 0) };
+  const highest = Math.max(...order.map((id) => Number(id.split('-').pop()))); // new ids must not collide with saved ones
+  const next: State = { vp: s.vp, windows, order, focused, seq: Math.max(s.seq, highest, num(d.seq) ? Math.floor(d.seq) : 0) };
   return reduce(next, { type: 'viewport', ...s.vp }); // pull everything back onto this screen
 }
 

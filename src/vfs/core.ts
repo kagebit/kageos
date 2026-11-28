@@ -4,8 +4,11 @@
 export const HOME = '/home/kage';
 export const MAX_FILE = 256 * 1024; // characters per file
 export const MAX_NAME = 255;
+export const MAX_DEPTH = 32; // folders deep
+export const MAX_NODES = 5000; // files and folders in all
+export const MAX_TOTAL = 5 * 1024 * 1024; // characters on the whole disk
 
-export type Code = 'ENOENT' | 'EEXIST' | 'ENOTDIR' | 'EISDIR' | 'ENOTEMPTY' | 'EINVAL' | 'EFBIG';
+export type Code = 'ENOENT' | 'EEXIST' | 'ENOTDIR' | 'EISDIR' | 'ENOTEMPTY' | 'EINVAL' | 'EFBIG' | 'ENOSPC';
 const TEXT: Record<Code, string> = {
   ENOENT: 'no such file or directory',
   EEXIST: 'already exists',
@@ -14,6 +17,7 @@ const TEXT: Record<Code, string> = {
   ENOTEMPTY: 'directory not empty',
   EINVAL: 'invalid name or path',
   EFBIG: `file too large (max ${MAX_FILE / 1024} KB)`,
+  ENOSPC: `the virtual disk is full (max ${MAX_TOTAL / 1024 / 1024} MB and ${MAX_NODES} files and folders)`,
 };
 
 export class VfsError extends Error {
@@ -43,7 +47,8 @@ export function resolvePath(cwd: string, p: string): string {
 
 export function validateName(name: string): void {
   // eslint-disable-next-line no-control-regex
-  if (!name || name === '.' || name === '..' || name.includes('/') || /[\u0000-\u001f\u007f]/.test(name) || name.length > MAX_NAME) {
+  // __proto__ would change the prototype of a folder's children instead of naming an entry.
+  if (!name || name === '.' || name === '..' || name === '__proto__' || name.includes('/') || /[\u0000-\u001f\u007f]/.test(name) || name.length > MAX_NAME) {
     throw new VfsError('EINVAL', JSON.stringify(name), 'invalid name');
   }
 }
@@ -52,18 +57,27 @@ const split = (path: string) => path.split('/').filter(Boolean);
 const parentOf = (path: string) => '/' + split(path).slice(0, -1).join('/');
 const baseOf = (path: string) => split(path).at(-1) ?? '';
 const sizeOf = (n: Node): number => (n.kind === 'file' ? n.content.length : Object.values(n.children).reduce((s, c) => s + sizeOf(c), 0));
+const countOf = (n: Node): number => (n.kind === 'file' ? 1 : Object.values(n.children).reduce((s, c) => s + countOf(c), 1));
+const has = (d: DirNode, name: string) => Object.hasOwn(d.children, name); // never inherited keys (constructor, toString)
 const clone = <T extends Node>(n: T): T => JSON.parse(JSON.stringify(n));
 
 export class Vfs {
-  constructor(private root: DirNode = { kind: 'dir', children: {}, mtime: 0 }, private now: () => number = Date.now) {}
+  private chars: number; // running totals, so the limits cost nothing per write
+  private nodes: number;
+
+  constructor(private root: DirNode = { kind: 'dir', children: {}, mtime: 0 }, private now: () => number = Date.now) {
+    this.chars = sizeOf(root);
+    this.nodes = countOf(root);
+  }
 
   static fromJSON(data: unknown): Vfs {
-    const check = (n: unknown, at: string): Node => {
+    const check = (n: unknown, at: string, depth = 0): Node => {
+      if (depth > MAX_DEPTH + 1) throw new VfsError('EINVAL', at, 'tree too deep');
       const o = (n ?? {}) as { kind?: string; content?: unknown; children?: Record<string, unknown>; mtime?: unknown };
       if (o?.kind === 'file' && typeof o.content === 'string') return { kind: 'file', content: o.content, mtime: Number(o.mtime) || 0 };
       if (o?.kind === 'dir' && o.children && typeof o.children === 'object') {
         const children: Record<string, Node> = {};
-        for (const [name, child] of Object.entries(o.children)) { validateName(name); children[name] = check(child, `${at}/${name}`); }
+        for (const [name, child] of Object.entries(o.children)) { validateName(name); children[name] = check(child, `${at}/${name}`, depth + 1); }
         return { kind: 'dir', children, mtime: Number(o.mtime) || 0 };
       }
       throw new VfsError('EINVAL', at || '/', 'not a valid file system tree');
@@ -107,7 +121,7 @@ export class Vfs {
   stat(path: string): Node | null {
     let n: Node = this.root;
     for (const s of split(path)) {
-      if (n.kind !== 'dir' || !(s in n.children)) return null;
+      if (n.kind !== 'dir' || !has(n, s)) return null;
       n = n.children[s];
     }
     return n;
@@ -135,23 +149,32 @@ export class Vfs {
     return n.content;
   }
 
-  size(): number { return sizeOf(this.root); }
+  size(): number { return this.chars; }
+  count(): number { return this.nodes; }
+
+  private room(path: string, chars: number, nodes: number): void {
+    if (this.chars + chars > MAX_TOTAL || this.nodes + nodes > MAX_NODES) throw new VfsError('ENOSPC', path);
+  }
+  private grow(chars: number, nodes: number): void { this.chars += chars; this.nodes += nodes; }
 
   // ---------- writing ----------
   /** The parent folder of a path that will be created, and the new name (validated). */
   private slot(path: string): { parent: DirNode; name: string } {
     const name = baseOf(path);
     if (!name) throw new VfsError('EINVAL', path);
+    if (split(path).length > MAX_DEPTH) throw new VfsError('EINVAL', path, `too deep (max ${MAX_DEPTH} folders)`);
     validateName(name);
     return { parent: this.dir(parentOf(path)), name };
   }
 
   write(path: string, content: string, append = false): void {
     const { parent, name } = this.slot(path);
-    const existing = parent.children[name];
+    const existing = has(parent, name) ? parent.children[name] : undefined;
     if (existing?.kind === 'dir') throw new VfsError('EISDIR', path);
     const next = append && existing ? existing.content + content : content;
     if (next.length > MAX_FILE) throw new VfsError('EFBIG', path);
+    this.room(path, next.length - (existing?.content.length ?? 0), existing ? 0 : 1);
+    this.grow(next.length - (existing?.content.length ?? 0), existing ? 0 : 1);
     parent.children[name] = { kind: 'file', content: next, mtime: this.now() };
     parent.mtime = this.now();
   }
@@ -174,7 +197,9 @@ export class Vfs {
       return;
     }
     const { parent, name } = this.slot(path);
-    if (name in parent.children) throw new VfsError('EEXIST', path);
+    if (has(parent, name)) throw new VfsError('EEXIST', path);
+    this.room(path, 0, 1);
+    this.grow(0, 1);
     parent.children[name] = { kind: 'dir', children: {}, mtime: this.now() };
     parent.mtime = this.now();
   }
@@ -184,12 +209,15 @@ export class Vfs {
     const n = this.stat(path);
     if (!n) throw new VfsError('ENOENT', path);
     if (n.kind === 'dir' && !recursive && Object.keys(n.children).length) throw new VfsError('ENOTEMPTY', path);
+    this.grow(-sizeOf(n), -countOf(n));
     delete this.dir(parentOf(path)).children[baseOf(path)];
   }
 
   rename(path: string, newName: string): void {
     validateName(newName);
-    this.move(path, `${parentOf(path)}/${newName}`.replace(/^\/\//, '/'));
+    const target = `${parentOf(path)}/${newName}`.replace(/^\/\//, '/');
+    if (target !== path && this.exists(target)) throw new VfsError('EEXIST', target); // never into a folder of that name
+    this.move(path, target);
   }
 
   /** mv: into dst when dst is an existing folder, otherwise to that name. Never overwrites. */
@@ -201,7 +229,7 @@ export class Vfs {
     if (target === src) return;
     if (n.kind === 'dir' && (target + '/').startsWith(src + '/')) throw new VfsError('EINVAL', dst, 'cannot move a directory into itself');
     const { parent, name } = this.slot(target);
-    if (name in parent.children) throw new VfsError('EEXIST', target);
+    if (has(parent, name)) throw new VfsError('EEXIST', target);
     delete this.dir(parentOf(src)).children[baseOf(src)];
     parent.children[name] = n;
     parent.mtime = this.now();
@@ -214,7 +242,9 @@ export class Vfs {
     const target = this.stat(dst)?.kind === 'dir' ? `${dst === '/' ? '' : dst}/${baseOf(src)}` : dst;
     if (n.kind === 'dir' && (target + '/').startsWith(src + '/')) throw new VfsError('EINVAL', dst, 'cannot copy a directory into itself');
     const { parent, name } = this.slot(target);
-    if (name in parent.children) throw new VfsError('EEXIST', target);
+    if (has(parent, name)) throw new VfsError('EEXIST', target);
+    this.room(target, sizeOf(n), countOf(n));
+    this.grow(sizeOf(n), countOf(n));
     parent.children[name] = clone(n);
     parent.mtime = this.now();
   }

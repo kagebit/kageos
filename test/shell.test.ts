@@ -150,4 +150,20 @@ describe('complete (Tab)', () => {
   it('no match leaves the line alone', () => {
     expect(complete('cat zzz', ctx())).toEqual({ line: 'cat zzz', options: [] });
   });
+  it('names with spaces and quotes come back escaped, so the parser reads one word', () => {
+    const c = ctx();
+    c.fs.mkdir(`${HOME}/New folder`);
+    const r = complete('cd New', c);
+    expect(r.line).toBe(String.raw`cd New\ folder/`);
+    expect(parse(r.line).argv).toEqual(['cd', 'New folder/']);
+  });
 });
+
+describe('robustness', () => {
+  it('an unexpected error becomes a message, never an exception', () => {
+    const c = ctx();
+    const broken = { ...c, fs: { ...c.fs, stat: () => { throw new TypeError('boom'); } } as unknown as Vfs };
+    expect(run('cd x', broken)).toMatchObject({ err: true, out: ['kagesh: internal error: boom'] });
+  });
+});
+

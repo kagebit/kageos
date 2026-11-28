@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HOME, MAX_FILE, Vfs, VfsError, resolvePath, validateName } from '../src/vfs/core';
+import { HOME, MAX_DEPTH, MAX_FILE, MAX_NODES, MAX_TOTAL, Vfs, VfsError, resolvePath, validateName } from '../src/vfs/core';
 
 const err = (fn: () => unknown) => {
   try { fn(); } catch (e) { return e as VfsError; }
@@ -154,4 +154,48 @@ describe('Vfs', () => {
     expect(fs.list(HOME).map((e) => e.name)).toEqual(expect.arrayContaining(['notes', 'projects', 'README.md']));
     expect(fs.read(`${HOME}/README.md`)).toContain('kageOS');
   });
+
+  it('names like __proto__, constructor and toString are ordinary or refused, never the prototype', () => {
+    const fs = fresh();
+    expect(err(() => fs.write('/__proto__', 'x')).code).toBe('EINVAL');
+    expect(err(() => fs.mkdir('/__proto__')).code).toBe('EINVAL');
+    fs.mkdir('/constructor');
+    fs.write('/toString', 'ok');
+    expect(fs.read('/toString')).toBe('ok');
+    expect(fs.list('/').map((e) => e.name)).toEqual(['constructor', 'toString']);
+    expect(fs.exists('/kind')).toBe(false);
+    expect(fs.exists('/hasOwnProperty')).toBe(false);
+    expect(err(() => fs.read('/valueOf')).code).toBe('ENOENT');
+    expect(({} as Record<string, unknown>).mtime).toBeUndefined();
+  });
+
+  it('rename never moves into an existing folder of that name', () => {
+    const fs = fresh();
+    fs.write('/a', '1');
+    fs.mkdir('/b');
+    expect(err(() => fs.rename('/a', 'b')).code).toBe('EEXIST');
+    expect(fs.read('/a')).toBe('1');
+  });
+
+  it('limits: depth, number of entries and total size', () => {
+    const fs = fresh();
+    const deep = '/' + Array.from({ length: MAX_DEPTH + 1 }, (_, i) => `d${i}`).join('/');
+    expect(err(() => fs.mkdir(deep, true)).code).toBe('EINVAL');
+    const big = 'x'.repeat(MAX_FILE);
+    let code = '';
+    try { for (let i = 0; i < 100; i++) fs.write(`/f${i}`, big); } catch (e) { code = (e as VfsError).code; }
+    expect(code).toBe('ENOSPC');
+    expect(fs.size()).toBeLessThanOrEqual(MAX_TOTAL);
+    const many = fresh();
+    try { for (let i = 0; i < MAX_NODES + 5; i++) many.touch(`/n${i}`); } catch (e) { code = (e as VfsError).code; }
+    expect(many.list('/').length).toBeLessThanOrEqual(MAX_NODES);
+  });
+
+  it('fromJSON refuses __proto__ and trees deeper than the limit', () => {
+    expect(() => Vfs.fromJSON(JSON.parse('{"kind":"dir","mtime":0,"children":{"__proto__":{"kind":"file","content":"","mtime":0}}}'))).toThrow();
+    let n: unknown = { kind: 'file', content: '', mtime: 0 };
+    for (let i = 0; i < MAX_DEPTH + 2; i++) n = { kind: 'dir', mtime: 0, children: { d: n } };
+    expect(() => Vfs.fromJSON(n)).toThrow();
+  });
 });
+

@@ -110,9 +110,12 @@ export function run(line: string, ctx: Ctx): Result {
     return r;
   } catch (e) {
     if (e instanceof VfsError) return fail(`${name}: ${e.message}`);
-    throw e;
+    return fail(`kagesh: internal error: ${e instanceof Error ? e.message : String(e)}`); // never break the Terminal
   }
 }
+
+/** A completed name has to parse back as one word: spaces, quotes and the like get a backslash. */
+const escape = (name: string) => name.replace(/[\s'"\\<>~]/g, (c) => '\\' + c);
 
 /** Tab: completes the last word, a command name first and a path after it. */
 export function complete(line: string, ctx: Ctx): { line: string; options: string[] } {
@@ -137,9 +140,9 @@ export function complete(line: string, ctx: Ctx): { line: string; options: strin
   if (options.length === 0) return { line, options: [] };
   if (options.length === 1) {
     const o = options[0];
-    return { line: head + base + o + (o.endsWith('/') ? '' : ' '), options: [] };
+    return { line: head + base + escape(o) + (o.endsWith('/') ? '' : ' '), options: [] };
   }
   let common = options[0];
   for (const o of options) while (!o.startsWith(common)) common = common.slice(0, -1);
-  return { line: head + base + common, options };
+  return { line: head + base + escape(common), options };
 }

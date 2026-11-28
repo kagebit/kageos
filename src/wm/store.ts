@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { initialState, reduce, type Action, type State } from './reducer';
+import { initialState, reduce, snapshot, type Action, type State } from './reducer';
 
 interface WmStore { state: State; dispatch: (a: Action) => void }
 
@@ -13,3 +13,20 @@ export const useWm = create<WmStore>((set) => ({
     return next === s.state ? s : { state: next };
   }),
 }));
+
+const LAYOUT_KEY = 'kageos:layout';
+
+/** Restores the saved window layout (localStorage) and keeps saving it. Returns whether anything was restored.
+ *  Storage can be blocked or full: never throws. */
+export function startLayoutPersistence(storage: Storage | undefined = globalThis.localStorage): boolean {
+  try {
+    const raw = storage?.getItem(LAYOUT_KEY);
+    if (raw) useWm.getState().dispatch({ type: 'hydrate', data: JSON.parse(raw) });
+  } catch { /* unreadable: start fresh */ }
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  useWm.subscribe((s) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { try { storage?.setItem(LAYOUT_KEY, JSON.stringify(snapshot(s.state))); } catch { /* full or blocked */ } }, 300);
+  });
+  return useWm.getState().state.order.length > 0;
+}

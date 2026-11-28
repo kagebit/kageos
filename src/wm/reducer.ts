@@ -47,9 +47,41 @@ export type Action =
   | { type: 'restore'; id: string }
   | { type: 'close'; id: string }
   | { type: 'snap'; id: string; side: Side }
-  | { type: 'viewport'; w: number; h: number };
+  | { type: 'viewport'; w: number; h: number }
+  | { type: 'hydrate'; data: unknown };
 
 export const initialState = (vp: Viewport): State => ({ vp, windows: {}, order: [], focused: null, seq: 0 });
+
+/** What is saved between visits (localStorage): the layout, not the viewport. */
+export const snapshot = (s: State) => ({ windows: s.windows, order: s.order, focused: s.focused, seq: s.seq });
+
+const STATES: WinState[] = ['normal', 'minimized', 'maximized', 'snapped-left', 'snapped-right'];
+const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const str = (v: unknown, max = 64): v is string => typeof v === 'string' && v.length > 0 && v.length <= max;
+const isRect = (r: unknown): boolean => !!r && typeof r === 'object' && ['x', 'y', 'w', 'h'].every((k) => num((r as Record<string, unknown>)[k]));
+
+/** Reads a saved snapshot defensively (it comes from storage the user can edit): bad windows are dropped. */
+function hydrate(s: State, data: unknown): State {
+  const d = data as { windows?: unknown; order?: unknown; focused?: unknown; seq?: unknown } | null;
+  if (!d || typeof d !== 'object' || !d.windows || typeof d.windows !== 'object' || !Array.isArray(d.order) || !d.order.every((id) => str(id))) return s;
+  const saved = d.windows as Record<string, Partial<Win>>;
+  const windows: Record<string, Win> = {};
+  const order: string[] = [];
+  for (const id of d.order as string[]) {
+    const w = saved[id];
+    if (!w || !str(w.app, 32) || !str(w.title) || !isRect(w) || !STATES.includes(w.state as WinState)) continue;
+    if (w.restore !== undefined && !isRect(w.restore)) continue;
+    if (w.prev !== undefined && !STATES.includes(w.prev)) continue;
+    const r = w.restore;
+    windows[id] = { id, app: w.app, title: w.title, x: w.x as number, y: w.y as number, w: w.w as number, h: w.h as number, state: w.state as WinState, restore: r && { x: r.x, y: r.y, w: r.w, h: r.h }, prev: w.prev };
+    order.push(id);
+  }
+  if (!order.length) return s;
+  const visibleIds = order.filter((id) => windows[id].state !== 'minimized');
+  const focused = str(d.focused) && visibleIds.includes(d.focused) ? d.focused : visibleIds.at(-1) ?? null;
+  const next: State = { vp: s.vp, windows, order, focused, seq: Math.max(s.seq, num(d.seq) ? Math.floor(d.seq) : 0) };
+  return reduce(next, { type: 'viewport', ...s.vp }); // pull everything back onto this screen
+}
 
 export const workArea = (vp: Viewport): Rect => ({ x: 0, y: MENU_H, w: vp.w, h: Math.max(0, vp.h - MENU_H - DOCK_ZONE) });
 
@@ -116,6 +148,8 @@ function open(s: State, app: string, title: string): State {
 export function reduce(s: State, a: Action): State {
   if ('id' in a && !s.windows[a.id]) return s; // unknown window: nothing to do
   switch (a.type) {
+    case 'hydrate':
+      return hydrate(s, a.data);
     case 'open':
       return open(s, a.app, a.title);
     case 'launch': {

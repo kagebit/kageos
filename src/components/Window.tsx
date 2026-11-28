@@ -8,6 +8,14 @@ import { Icon } from './Icons';
 import { Files } from '../apps/Files';
 import { Terminal } from '../apps/Terminal';
 import { About } from '../apps/About';
+import { Notes } from '../apps/Notes';
+import { Monitor } from '../apps/Monitor';
+import { Browser } from '../apps/Browser';
+import { Settings } from '../apps/Settings';
+import { Music } from '../apps/Music';
+import { City, Guard } from '../apps/Guard';
+
+const VIEWS: Record<string, () => React.JSX.Element> = { terminal: Terminal, files: Files, about: About, notes: Notes, monitor: Monitor, browser: Browser, settings: Settings, music: Music, guard: Guard, city: City };
 
 const EDGES: Edge[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 type Snap = ReturnType<typeof snapTarget>;
@@ -89,6 +97,7 @@ export function WindowView({ win, z, focused, onSnapPreview }: { win: Win; z: nu
     <div
       ref={frame}
       className="win-frame"
+      data-win={win.id}
       style={{ transform: `translate3d(${win.x}px, ${win.y}px, 0)`, width: win.w, height: win.h, zIndex: z, pointerEvents: minimized ? 'none' : undefined }}
       onPointerDown={() => { if (!focused && !minimized) dispatch({ type: 'focus', id: win.id }); }}
     >
@@ -114,14 +123,13 @@ export function WindowView({ win, z, focused, onSnapPreview }: { win: Win; z: nu
           <span className="title">{win.title}</span>
         </div>
         <div className="win-body">
-          {win.app === 'terminal' ? <Terminal /> : win.app === 'files' ? <Files /> : win.app === 'about' ? <About /> : (
+          {(() => { const View = Object.hasOwn(VIEWS, win.app) ? VIEWS[win.app] : null; return View ? <View /> : (
             <div className="placeholder">
               <Icon name={appInfo(win.app).icon} />
               <strong>{title}</strong>
-              <span>This app arrives in a later step. For now the window is the point: drag it, resize it from any edge, snap it to a screen edge.</span>
-              <code>Alt+W close · Alt+M minimize · Alt+` next · Alt+←/→ halves · Alt+↑ maximize</code>
+              <span>This app is not on this version of kageOS.</span>
             </div>
-          )}
+          ); })()}
         </div>
       </motion.section>
       {win.state === 'normal' && EDGES.map((edge) => (

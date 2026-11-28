@@ -3,8 +3,9 @@
 A desktop that lives in your browser: the home of every kagebit project. Inspired by classic desktop
 operating systems, with its own identity (Kage, the kagebit guardian, lives in the menu bar).
 
-**Status:** v0.1.0. Window manager, Dock, Terminal and Files work; the other apps are
-placeholders. Look: "Consola nocturna" (`design/mockups/a-consola.html`).
+**Status:** v0.2 (branch `feat/v0.2`). Every app in the Dock works: Terminal, Files, Notes, Kage Guard,
+Compose City, Browser, Activity Monitor, Music, Settings and About. The menu bar menus, a right-click menu
+and copy and paste with your computer's clipboard work too. Look: "Consola nocturna" (`design/mockups/a-consola.html`).
 
 ## Run it
 ```
@@ -25,10 +26,20 @@ page (text only, 256 KB each) and never uploaded. The production build ships a C
 with `connect-src 'none'`: kageOS makes no network requests.
 
 ## Terminal (kagesh)
-`help` lists the commands: `ls cd pwd cat echo mkdir touch rm mv cp clear history open neofetch dojo`.
-Quotes, `~`, and one `>` or `>>` redirection; Tab completes, ↑ ↓ walk the history. It is its own small
+`help` lists the commands (`man NAME` explains one): files (`ls -l tree cd pwd cat less head tail mkdir touch
+rm rmdir mv cp stat du find`), text (`grep wc sort uniq echo`), the system (`ps top kill free df uptime date
+whoami uname neofetch`), and `edit FILE` (opens Notes), `copy` (to your clipboard), `open`, `dojo`.
+Quotes, `~`, pipes (`cat notes/welcome.md | grep Kage | wc -l`) and one `>` or `>>` at the end; Tab completes, ↑ ↓ walk the history. It is its own small
 parser over the virtual disk: nothing typed is ever evaluated as code. `dojo` (or the button) opens
 shell-dojo in a new tab; its address is `VITE_SHELL_DOJO_URL` at build time (default: the private repo).
+
+Copy and paste: select text and press Ctrl+Shift+C (or use the right-click menu), Ctrl+Shift+V or Ctrl+V to
+paste. The browser asks once before kageOS may read your clipboard; it only works over https or localhost.
+
+## Activity Monitor
+What the page really uses: frame rate (and stutters over 50 ms), the JavaScript heap (Chromium only), the
+kageOS disk and the browser's storage quota, and the open windows (Quit closes one). Browsers do not report
+CPU load, so it is not shown.
 
 ## Window manager
 Drag a window by its title bar, resize it from any edge or corner, drop it on the left or right screen edge

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
 import { HOME, MAX_FILE, VfsError, resolvePath, type Entry } from '../vfs/core';
 import { useFilesNav, useVfs } from '../vfs/store';
+import { useWm } from '../wm/store';
+import { useEditor } from './Notes';
 
 const MIME = 'application/x-kageos-path';
 const MAX_IMPORT = MAX_FILE; // files from the device: read here, never uploaded
@@ -49,7 +51,13 @@ export function Files() {
   };
   // Keep the keyboard in Files after the list changes (the focused item may have gone), so Ctrl+V still works.
   const go = (p: string) => { setPath(p); setSelected(null); setRenaming(null); setConfirming(null); setStatus(''); root.current?.focus(); };
-  const openEntry = (e: Entry) => { if (e.kind === 'dir') go(join(path, e.name)); else setSelected(e.name); };
+  const dispatch = useWm((s) => s.dispatch);
+  const openEntry = (e: Entry) => {
+    if (e.kind === 'dir') { go(join(path, e.name)); return; }
+    setSelected(e.name);
+    useEditor.getState().open(join(path, e.name)); // a file opens in Notes, to read and edit
+    dispatch({ type: 'launch', app: 'notes', title: 'Notes' });
+  };
 
   const newItem = (kind: 'dir' | 'file') => {
     const name = uniqueName(new Set(entries.map((e) => e.name)), kind === 'dir' ? 'New folder' : 'untitled.txt');
@@ -115,6 +123,7 @@ export function Files() {
           <button onClick={() => go(parent(path))} disabled={path === '/'} aria-label="Up one folder"
             onDragOver={(e) => dragOver(e, parent(path))} onDrop={(e) => drop(e, parent(path))}>↑</button>
           <span className="files-path">{path}</span>
+          <button onClick={() => sel && openEntry(sel)} disabled={!sel}>Open</button>
           <button onClick={() => newItem('dir')}>New folder</button>
           <button onClick={() => newItem('file')}>New file</button>
           <button onClick={() => selected && setRenaming(selected)} disabled={!selected}>Rename</button>

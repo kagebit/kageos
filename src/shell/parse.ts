@@ -1,13 +1,16 @@
-// kagesh's parser: words, '…' and "…" quotes, backslash escapes, ~ at the start of an unquoted word, and one
-// > or >> redirection. No variables, pipes or substitution: nothing here is ever evaluated as code.
+// kagesh's parser: words, '…' and "…" quotes, backslash escapes, ~ at the start of an unquoted word, pipes
+// (a | b | c) and one > or >> redirection at the end. No variables or substitution: nothing here is ever
+// evaluated as code.
 import { HOME } from '../vfs/core';
 
 export class ShellError extends Error { name = 'ShellError'; }
 
-export interface Parsed { argv: string[]; redirect?: { path: string; append: boolean } }
+/** argv is the first command; pipe holds the commands after each |. */
+export interface Parsed { argv: string[]; redirect?: { path: string; append: boolean }; pipe?: string[][] }
 
 export function parse(line: string): Parsed {
-  const words: string[] = [];
+  let words: string[] = [];
+  const stages: string[][] = [];
   let redirect: Parsed['redirect'];
   let pending: { append: boolean } | null = null; // a > waiting for its file
   let word = '';
@@ -28,6 +31,14 @@ export function parse(line: string): Parsed {
   for (let i = 0; i < line.length; i++) {
     const c = line[i];
     if (c === ' ' || c === '\t') { finish(); continue; }
+    if (c === '|') {
+      finish();
+      if (pending) throw new ShellError('syntax error: missing file after >');
+      if (redirect) throw new ShellError('the redirection goes at the end, after the last |');
+      if (line[i + 1] === '|' || words.length === 0) throw new ShellError('syntax error near |');
+      stages.push(words); words = [];
+      continue;
+    }
     if (c === '>') {
       finish();
       if (pending || redirect) throw new ShellError('only one redirection is supported');
@@ -58,5 +69,10 @@ export function parse(line: string): Parsed {
   }
   finish();
   if (pending) throw new ShellError('syntax error: missing file after >');
-  return redirect ? { argv: words, redirect } : { argv: words };
+  if (stages.length && words.length === 0) throw new ShellError('syntax error: a command is missing after |');
+  const all = [...stages, words];
+  const out: Parsed = { argv: all[0] };
+  if (all.length > 1) out.pipe = all.slice(1);
+  if (redirect) out.redirect = redirect;
+  return out;
 }

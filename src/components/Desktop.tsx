@@ -4,7 +4,8 @@ import { keyToAction, workArea, type Rect, type snapTarget } from '../wm/reducer
 import { useWm } from '../wm/store';
 import { Dock } from './Dock';
 import { Icon, IconSprite } from './Icons';
-import { MenuBar } from './MenuBar';
+import { MenuBar, newNote } from './MenuBar';
+import { ContextMenu, SEP, useContextMenu } from './ContextMenu';
 import { WindowView } from './Window';
 
 type Snap = ReturnType<typeof snapTarget>;
@@ -46,8 +47,24 @@ export function Desktop() {
   }, [dispatch]);
 
   const ghost = ghostRect(snap, state.vp);
+  const launch = (app: string, title: string) => dispatch({ type: 'launch', app, title });
+  // Right-click on the wallpaper: the desktop's own menu. Inside a window each app decides.
+  const desktopMenu = (e: React.MouseEvent) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('.win-frame, .menubar, .dock, .ctx-layer')) return;
+    e.preventDefault();
+    useContextMenu.getState().show(e.clientX, e.clientY, [
+      { label: 'New Terminal', action: () => dispatch({ type: 'open', app: 'terminal', title: 'Terminal' }) },
+      { label: 'New note', action: () => newNote() },
+      { label: 'Files', action: () => launch('files', 'Files') },
+      SEP,
+      { label: 'Activity Monitor', action: () => launch('monitor', 'Activity Monitor') },
+      { label: 'Settings', action: () => launch('settings', 'Settings') },
+      { label: 'About kageOS', action: () => launch('about', 'About') },
+    ]);
+  };
   return (
-    <div className="desktop">
+    <div className="desktop" onContextMenu={desktopMenu}>
       <IconSprite />
       <Wallpaper />
       <MenuBar />
@@ -61,6 +78,7 @@ export function Desktop() {
       </main>
       {ghost && <div className="snap-ghost" style={{ left: ghost.x, top: ghost.y, width: ghost.w, height: ghost.h }} />}
       <Dock />
+      <ContextMenu />
     </div>
   );
 }

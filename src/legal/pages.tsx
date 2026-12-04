@@ -49,6 +49,7 @@ export const PAGES: Record<Lang, Record<LegalPage, PageDef>> = {
           <li>Motion (Motion Division Ltd), MIT.</li>
           <li>Vite (VoidZero Inc. and Vite contributors), MIT, used to build the site.</li>
         </ul>
+        <p>Full licence texts, served with this site: <a href="/licenses/fontsource-geist.txt">Geist</a> · <a href="/licenses/fontsource-geist-mono.txt">Geist Mono</a> · <a href="/licenses/react.txt">React</a> · <a href="/licenses/react-dom.txt">React DOM</a> · <a href="/licenses/scheduler.txt">Scheduler</a> · <a href="/licenses/zustand.txt">Zustand</a> · <a href="/licenses/motion.txt">Motion</a> · <a href="/licenses/framer-motion.txt">framer-motion</a> · <a href="/licenses/motion-dom.txt">motion-dom</a> · <a href="/licenses/motion-utils.txt">motion-utils</a> · <a href="/licenses/tslib.txt">tslib</a> · <a href="/licenses/vite.txt">Vite</a>.</p>
       </>),
     },
     cookies: {
@@ -106,6 +107,7 @@ export const PAGES: Record<Lang, Record<LegalPage, PageDef>> = {
           <li>Motion (Motion Division Ltd), MIT.</li>
           <li>Vite (VoidZero Inc. y colaboradores de Vite), MIT, para construir el sitio.</li>
         </ul>
+        <p>Textos completos de las licencias, servidos con esta web: <a href="/licenses/fontsource-geist.txt">Geist</a> · <a href="/licenses/fontsource-geist-mono.txt">Geist Mono</a> · <a href="/licenses/react.txt">React</a> · <a href="/licenses/react-dom.txt">React DOM</a> · <a href="/licenses/scheduler.txt">Scheduler</a> · <a href="/licenses/zustand.txt">Zustand</a> · <a href="/licenses/motion.txt">Motion</a> · <a href="/licenses/framer-motion.txt">framer-motion</a> · <a href="/licenses/motion-dom.txt">motion-dom</a> · <a href="/licenses/motion-utils.txt">motion-utils</a> · <a href="/licenses/tslib.txt">tslib</a> · <a href="/licenses/vite.txt">Vite</a>.</p>
       </>),
     },
     cookies: {

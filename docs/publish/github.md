@@ -7,4 +7,4 @@ A desktop that lives in your browser: window manager, Dock, a virtual disk in In
 `web-desktop` `window-manager` `typescript` `react` `vite` `indexeddb` `virtual-filesystem` `terminal` `browser-app`
 
 ## Nota (ES)
-Quitar si no convence (indica que no es PWA). Confirmar `react` en package.json antes de aplicar.
+`react` comprobado en package.json.

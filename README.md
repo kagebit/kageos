@@ -1,9 +1,11 @@
 # kageOS
 
+[Español](README.es.md)
+
 A desktop that lives in your browser: the home of every kagebit project. Inspired by classic desktop
 operating systems, with its own identity (Kage, the kagebit guardian, lives in the menu bar).
 
-**Status:** v0.2 (branch `feat/v0.2`). Every app in the Dock works: Terminal, Files, Notes, Kage Guard,
+**Status:** v0.2.0, no public deployment. Every app in the Dock works: Terminal, Files, Notes, Kage Guard,
 Compose City, Browser, Activity Monitor, Music, Settings and About. The menu bar menus, a right-click menu
 and copy and paste with your computer's clipboard work too. Look: "Consola nocturna" (`design/mockups/a-consola.html`).
 

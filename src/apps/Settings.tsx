@@ -6,6 +6,14 @@ import { useWm } from '../wm/store';
 
 const MAX_BACKUP = 2 * MAX_TOTAL; // a backup file larger than this cannot be a kageOS disk
 
+/** The start layout: Files and Terminal (Settings stays, if it is open). */
+export function resetLayout() {
+  const { state, dispatch } = useWm.getState();
+  for (const id of [...state.order]) if (state.windows[id].app !== 'settings') dispatch({ type: 'close', id });
+  dispatch({ type: 'launch', app: 'files', title: 'Files' });
+  dispatch({ type: 'launch', app: 'terminal', title: 'Terminal' });
+}
+
 /** Settings: the disk (back up, restore, reset) and the windows. Everything stays in this browser. */
 export function Settings() {
   const storage = useVfs((s) => s.storage);
@@ -40,13 +48,7 @@ export function Settings() {
     } catch (e) { setStatus(`${file.name} is not a kageOS disk backup${e instanceof VfsError ? ` (${e.message})` : ''}`); }
   };
   const [incoming, setIncoming] = useState<{ fs: Vfs; name: string } | null>(null);
-  const resetWindows = () => {
-    const { state, dispatch } = useWm.getState();
-    for (const id of [...state.order]) if (state.windows[id].app !== 'settings') dispatch({ type: 'close', id });
-    dispatch({ type: 'launch', app: 'files', title: 'Files' });
-    dispatch({ type: 'launch', app: 'terminal', title: 'Terminal' });
-    setStatus('Windows back to the start layout');
-  };
+  const resetWindows = () => { resetLayout(); setStatus('Windows back to the start layout'); };
 
   return (
     <div className="settings">
@@ -57,7 +59,7 @@ export function Settings() {
           <button onClick={backup}>Download a backup</button>
           <button onClick={() => picker.current?.click()}>Restore a backup…</button>
           <input ref={picker} type="file" accept="application/json,.json" hidden onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = ''; }} />
-          <button className="danger" onClick={() => setConfirm('disk')}>Reset the disk…</button>
+          <button className="danger" data-reset-disk onClick={() => setConfirm('disk')}>Reset the disk…</button>
         </div>
         {confirm === 'disk' && (
           <div className="set-confirm" role="alertdialog" aria-labelledby="set-c" onKeyDown={(k) => { if (k.key === 'Escape') setConfirm(null); }}>

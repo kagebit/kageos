@@ -4,6 +4,8 @@ import { keyToAction, workArea, type Rect, type snapTarget } from '../wm/reducer
 import { useWm } from '../wm/store';
 import { Boot } from '../boot/Boot';
 import { useBoot } from '../boot/store';
+import { Search } from '../search/Search';
+import { panelShortcut, useUi } from '../ui';
 import { Dock } from './Dock';
 import { Hills } from './Hills';
 import { IconSprite } from './Icons';
@@ -37,11 +39,28 @@ export function Desktop() {
   const { state, dispatch } = useWm();
   const [snap, setSnap] = useState<Snap>(null);
   const booting = useBoot((s) => s.playing);
+  const panel = useUi((s) => s.panel);
+
+  // Search and the Overview, before any app sees the keys.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (useBoot.getState().playing) return;
+      const p = panelShortcut({ key: e.key, code: e.code, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, shift: e.shiftKey });
+      if (!p) return;
+      e.preventDefault(); // also while held: the browser has its own Ctrl+K
+      e.stopPropagation();
+      if (e.repeat) return;
+      useContextMenu.getState().hide();
+      useUi.getState().toggle(p);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, []);
 
   useEffect(() => {
     const onResize = () => dispatch({ type: 'viewport', w: window.innerWidth, h: window.innerHeight });
     const onKey = (e: KeyboardEvent) => {
-      if (useBoot.getState().playing) return;
+      if (useBoot.getState().playing || useUi.getState().panel) return;
       const a = keyToAction(useWm.getState().state, { key: e.key, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, shift: e.shiftKey });
       if (a) { e.preventDefault(); dispatch(a); }
     };
@@ -74,7 +93,7 @@ export function Desktop() {
       {/* Loaded and visible under the startup, but out of reach until it ends. */}
       <div inert={booting}>
         <MenuBar />
-        <main aria-label="Desktop">
+        <main aria-label="Desktop" inert={panel === 'search'}>
           <AnimatePresence>
             {/* A stable DOM order (creation): raising a window only changes its z-index, so focus inside stays put. */}
             {Object.values(state.windows).map((w) => (
@@ -83,9 +102,10 @@ export function Desktop() {
           </AnimatePresence>
         </main>
         {ghost && <div className="snap-ghost" style={{ left: ghost.x, top: ghost.y, width: ghost.w, height: ghost.h }} />}
-        <Dock />
+        <div inert={panel !== null}><Dock /></div>
         <ContextMenu />
       </div>
+      {panel === 'search' && <Search />}
       {booting && <Boot />}
     </div>
   );

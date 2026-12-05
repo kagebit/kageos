@@ -3,6 +3,8 @@ import { T } from '../i18n';
 import { VERSION } from '../shell/commands';
 
 const SHORTCUTS: [string, string][] = [
+  ['Ctrl+K or Ctrl+Space', 'search apps, files and actions'],
+  ['Alt+O', 'Overview: every window at once'],
   ['Alt+W or Ctrl/Cmd+W', 'close the window'],
   ['Alt+M or Ctrl/Cmd+M', 'minimize'],
   ['Alt+` or Ctrl+Tab', 'next window'],

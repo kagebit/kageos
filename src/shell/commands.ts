@@ -211,19 +211,27 @@ export const COMMANDS: Record<string, Cmd> = {
     },
   },
   grep: {
-    help: 'lines that contain a text (-i any case, -n numbers, -v the others, -c count)',
+    help: 'lines that contain a text (-i any case, -n numbers, -v the others, -c count, -r whole folders)',
     run: (args, c, piped) => {
-      const o = opts('grep', args, 'invc'); if (!('set' in o)) return o;
-      const { set, rest: [pattern, ...files] } = o;
-      if (pattern === undefined) return fail('grep: usage: grep [-i] [-n] [-v] [-c] TEXT [FILE...]');
+      const o = opts('grep', args, 'invcr'); if (!('set' in o)) return o;
+      const { set, rest: [pattern, ...given] } = o;
+      if (pattern === undefined) return fail('grep: usage: grep [-i] [-n] [-v] [-c] [-r] TEXT [FILE...]');
+      if (given.length > MAX_ARGS) return fail(`grep: too many files (max ${MAX_ARGS})`);
+      // -r: a folder stands for every file under it (the current folder when none is given)
+      const files = !set.has('r') ? given : (given.length ? given : ['.']).flatMap((f) => {
+        const at = resolvePath(c.cwd, f);
+        if (c.fs.stat(at)?.kind !== 'dir') return [f];
+        const found: string[] = [];
+        walk(c.fs, at, (path, kind) => { if (kind === 'file') found.push(path); });
+        return found;
+      });
       const needle = set.has('i') ? pattern.toLowerCase() : pattern;
       const hit = (l: string) => (set.has('i') ? l.toLowerCase() : l).includes(needle) !== set.has('v');
       const sources: [string, string[]][] = files.length ? files.map((f) => [f, lines(c.fs.read(resolvePath(c.cwd, f)))]) : piped ? [['', piped]] : [];
-      if (!sources.length) return fail('grep: give it a file, or pipe text into it (cat file | grep TEXT)');
-      if (files.length > MAX_ARGS) return fail(`grep: too many files (max ${MAX_ARGS})`);
+      if (!sources.length) return set.has('r') ? ok() : fail('grep: give it a file, or pipe text into it (cat file | grep TEXT)');
       const out: string[] = [];
       for (const [name, ls] of sources) {
-        const tag = files.length > 1 ? `${name}:` : '';
+        const tag = files.length > 1 || set.has('r') ? `${name}:` : '';
         const found = ls.map((l, i) => [l, i + 1] as const).filter(([l]) => hit(l));
         if (set.has('c')) out.push(`${tag}${found.length}`);
         else for (const [l, n] of found) out.push(`${tag}${set.has('n') ? `${n}:` : ''}${l}`);

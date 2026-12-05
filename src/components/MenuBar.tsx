@@ -5,6 +5,7 @@ import { newName, useEditor } from '../apps/Notes';
 import { useVfs } from '../vfs/store';
 import { HOME } from '../vfs/core';
 import type { State } from '../wm/reducer';
+import { useUi, type Panel } from '../ui';
 import { useWm } from '../wm/store';
 import { Icon } from './Icons';
 import { MenuList, SEP, type MenuItem } from './ContextMenu';
@@ -90,6 +91,8 @@ export function MenuBar() {
   const [open, setOpen] = useState<Menu | null>(null);
   const [byKeys, setByKeys] = useState(false);
   const [note, setNote] = useState('');
+  const panel = useUi((s) => s.panel);
+  useEffect(() => { if (panel) setOpen(null); }, [panel]);
   const bar = useRef<HTMLElement>(null);
   const tops = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -157,6 +160,12 @@ export function MenuBar() {
         {storage === 'memory'
           ? <span className="mb-warn" title={warning} role="status">Not saved: memory only</span>
           : warning && <span className="mb-warn" title={warning} role="status">Open in another tab</span>}
+        {([['search', 'Search', 'Ctrl+K'], ['overview', 'Overview', 'Alt+O']] satisfies [Panel, string, string][]).map(([id, label, keys]) => (
+          <button key={id} className="mb-btn" aria-label={label} title={`${label} (${keys})`} aria-haspopup="dialog" aria-expanded={panel === id}
+            onMouseDown={(e) => e.preventDefault()} onClick={() => useUi.getState().toggle(id)}>
+            <Icon name={`i-${id}`} />
+          </button>
+        ))}
         <span className="mb-item">EN</span>
         <time className="clock" dateTime={now.toISOString()}><span className="date">{date}</span>{time}</time>
       </div>

@@ -4,6 +4,8 @@ import { keyToAction, workArea, type Rect, type snapTarget } from '../wm/reducer
 import { useWm } from '../wm/store';
 import { Boot } from '../boot/Boot';
 import { useBoot } from '../boot/store';
+import { overviewLayout } from '../overview/layout';
+import { Overview } from '../overview/Overview';
 import { Search } from '../search/Search';
 import { panelShortcut, useUi } from '../ui';
 import { Dock } from './Dock';
@@ -70,6 +72,8 @@ export function Desktop() {
   }, [dispatch]);
 
   const ghost = ghostRect(snap, state.vp);
+  const selected = useUi((s) => s.selected);
+  const overview = panel === 'overview' ? overviewLayout(state, state.vp, selected) : null;
   const launch = (app: string, title: string) => dispatch({ type: 'launch', app, title });
   // Right-click on the wallpaper: the desktop's own menu. Inside a window each app decides.
   const desktopMenu = (e: React.MouseEvent) => {
@@ -87,22 +91,24 @@ export function Desktop() {
     ]);
   };
   return (
-    <div className={`desktop${booting ? ' booting' : ''}`} onContextMenu={desktopMenu}>
+    <div className={`desktop${booting ? ' booting' : ''}${overview ? ' overview' : ''}`} onContextMenu={desktopMenu}>
       <IconSprite />
       <Wallpaper />
       {/* Loaded and visible under the startup, but out of reach until it ends. */}
       <div inert={booting}>
         <MenuBar />
+        {overview && <div className="ov-dim" />}
         <main aria-label="Desktop" inert={panel === 'search'}>
           <AnimatePresence>
             {/* A stable DOM order (creation): raising a window only changes its z-index, so focus inside stays put. */}
             {Object.values(state.windows).map((w) => (
-              <WindowView key={w.id} win={w} z={10 + state.order.indexOf(w.id)} focused={state.focused === w.id} onSnapPreview={setSnap} />
+              <WindowView key={w.id} win={w} z={10 + state.order.indexOf(w.id)} focused={state.focused === w.id} card={overview?.cards.find((c) => c.id === w.id)} onSnapPreview={setSnap} />
             ))}
           </AnimatePresence>
         </main>
         {ghost && <div className="snap-ghost" style={{ left: ghost.x, top: ghost.y, width: ghost.w, height: ghost.h }} />}
         <div inert={panel !== null}><Dock /></div>
+        {overview && <Overview layout={overview} />}
         <ContextMenu />
       </div>
       {panel === 'search' && <Search />}

@@ -9,3 +9,5 @@ export const MINIMIZE: Transition = { type: 'spring', stiffness: 420, damping: 4
 export const DOCK = { stiffness: 420, damping: 32, mass: 0.6 };
 /** Reduced motion: everything is a 120 ms fade. */
 export const FADE: Transition = { duration: 0.12, ease: 'linear' };
+/** Reduced motion for a window: nothing travels or grows, only opacity fades. */
+export const STILL: Transition = { ...FADE, x: { duration: 0 }, y: { duration: 0 }, scale: { duration: 0 } };

@@ -1,7 +1,8 @@
 import { useEffect, useRef, type PointerEvent as RPointerEvent } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { appInfo } from '../apps';
-import { FADE, MINIMIZE, WINDOW } from '../motion/springs';
+import type { Card } from '../overview/layout';
+import { MINIMIZE, STILL, WINDOW } from '../motion/springs';
 import { clampRect, resizeRect, snapTarget, type Edge, type Rect, type Win } from '../wm/reducer';
 import { useWm } from '../wm/store';
 import { Icon } from './Icons';
@@ -25,7 +26,7 @@ const THRESHOLD = 4; // px before a press on the title bar becomes a drag (a cli
 
 /** Drag and resize follow the pointer 1:1 by writing the frame's transform directly (no React render,
  *  no spring); the reducer gets one action when the pointer is released. */
-export function WindowView({ win, z, focused, onSnapPreview }: { win: Win; z: number; focused: boolean; onSnapPreview: (s: Snap) => void }) {
+export function WindowView({ win, z, focused, card, onSnapPreview }: { win: Win; z: number; focused: boolean; card?: Card; onSnapPreview: (s: Snap) => void }) {
   const dispatch = useWm((s) => s.dispatch);
   const vp = useWm((s) => s.state.vp);
   const frame = useRef<HTMLDivElement>(null);
@@ -92,6 +93,9 @@ export function WindowView({ win, z, focused, onSnapPreview }: { win: Win; z: nu
   const title = appInfo(win.app).title;
   const tx = vp.w / 2 - (win.x + win.w / 2); // towards the Dock, for minimize
   const ty = vp.h - 40 - (win.y + win.h / 2);
+  // In the Overview the window itself shrinks into its card (the section's origin is its bottom centre).
+  const thumb = card && { x: card.thumb.x + card.thumb.w / 2 - (win.x + win.w / 2), y: card.thumb.y + card.thumb.h - (win.y + win.h), scale: card.scale };
+  const away = minimized || !!card; // out of reach of the keyboard and screen readers
 
   return (
     <div
@@ -104,14 +108,16 @@ export function WindowView({ win, z, focused, onSnapPreview }: { win: Win; z: nu
       <motion.section
         className={`win${focused ? ' focused' : ''}${win.state === 'maximized' ? ' maximized' : ''}${win.state.startsWith('snapped') ? ' snapped' : ''}`}
         aria-label={title}
-        aria-hidden={minimized || undefined}
-        inert={minimized}
+        aria-hidden={away || undefined}
+        inert={away}
         initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6, y: 40 }}
-        animate={minimized
-          ? (reduced ? { opacity: 0 } : { opacity: 0, scale: 0.12, x: tx, y: ty })
-          : { opacity: 1, scale: 1, x: 0, y: 0 }}
-        exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-        transition={reduced ? FADE : minimized ? MINIMIZE : WINDOW}
+        animate={thumb
+          ? { ...thumb, opacity: card.shown ? (reduced ? [0, 1] : 1) : 0 }
+          : minimized
+            ? (reduced ? { opacity: 0 } : { opacity: 0, scale: 0.12, x: tx, y: ty })
+            : { opacity: 1, scale: 1, x: 0, y: 0 }}
+        exit={reduced || thumb ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+        transition={reduced ? STILL : minimized && !thumb ? MINIMIZE : WINDOW}
       >
         <div className="titlebar" onPointerDown={(e) => begin(e, 'move')} onPointerMove={track} onPointerUp={end} onPointerCancel={end}
           onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('button')) dispatch({ type: 'maximize', id: win.id }); }}>
@@ -132,7 +138,7 @@ export function WindowView({ win, z, focused, onSnapPreview }: { win: Win; z: nu
           ); })()}
         </div>
       </motion.section>
-      {win.state === 'normal' && EDGES.map((edge) => (
+      {win.state === 'normal' && !card && EDGES.map((edge) => (
         <div key={edge} className={`edge ${edge}`} aria-hidden="true" onPointerDown={(e) => begin(e, 'resize', edge)} onPointerMove={track} onPointerUp={end} onPointerCancel={end} />
       ))}
     </div>

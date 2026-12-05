@@ -11,6 +11,7 @@ import './styles/apps.css';
 import './styles/pages.css';
 import './styles/boot.css';
 import './styles/search.css';
+import './styles/overview.css';
 import { bootOnFirstVisit } from './boot/store';
 import { Desktop } from './components/Desktop';
 import { Gate, isSmallOrTouchOnly } from './components/Gate';

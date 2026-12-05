@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { appInfo } from '../apps';
+import { frameMeter, type Reading } from '../fps';
 import { readSys } from '../sys';
 import { MAX_NODES, MAX_TOTAL } from '../vfs/core';
 import { useVfs } from '../vfs/store';
@@ -29,44 +30,40 @@ export function Monitor() {
   const dispatch = useWm((s) => s.dispatch);
   const windows = useWm(useShallow((s) => s.state.order.map((id) => s.state.windows[id]).filter(Boolean)));
   const [fps, setFps] = useState<number[]>([]);
-  const [slow, setSlow] = useState(0);
+  const [now, setNow] = useState<Reading | null>(null);
   const [heap, setHeap] = useState<number[]>([]);
   const [sys, setSys] = useState(readSys);
   const [quota, setQuota] = useState<{ usage?: number; quota?: number } | null>(null);
-  const frames = useRef({ n: 0, long: 0, last: 0 });
 
   useEffect(() => {
     let raf = 0;
-    const tick = (t: number) => {
-      const f = frames.current;
-      if (f.last && t - f.last > 50) f.long++; // a frame that took more than 50 ms: the page stuttered
-      f.last = t; f.n++;
-      raf = requestAnimationFrame(tick);
-    };
+    const meter = frameMeter();
+    const tick = (t: number) => { meter.frame(t); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
+    const visibility = () => meter.reset(); // a hidden tab draws nothing: start again, not a 0 fps reading
+    document.addEventListener('visibilitychange', visibility);
     const every = setInterval(() => {
-      const f = frames.current;
-      if (document.hidden) { f.n = 0; f.long = 0; f.last = 0; return; } // a hidden tab draws nothing: not a 0 fps reading
+      if (document.hidden) return;
       const s = readSys();
       setSys(s);
-      setFps((v) => [...v, f.n].slice(-POINTS));
-      setSlow(f.long);
+      const r = meter.read(performance.now());
+      setNow(r);
+      if (r) setFps((v) => [...v, r.fps].slice(-POINTS));
       if (s.heap) setHeap((v) => [...v, s.heap!.used / 1024 / 1024].slice(-POINTS));
-      f.n = 0; f.long = 0;
     }, 1000);
     navigator.storage?.estimate?.().then(setQuota).catch(() => setQuota(null));
-    return () => { cancelAnimationFrame(raf); clearInterval(every); };
+    return () => { cancelAnimationFrame(raf); clearInterval(every); document.removeEventListener('visibilitychange', visibility); };
   }, []);
 
-  const now = fps[fps.length - 1] ?? 0;
   return (
     <div className="monitor">
       <div className="mon-cards">
         <section className="mon-card" aria-label="Frame rate">
           <h3>Frame rate</h3>
-          <p className="mon-big">{now} <small>fps</small></p>
-          <Spark values={fps} max={Math.max(60, ...fps)} label={`Frames per second over the last minute, now ${now}`} />
-          <p className="mon-note">{slow ? `${slow} stutters (> 50 ms) in the last second` : 'No stutters in the last second'}</p>
+          <p className="mon-big">{now ? now.fps : '—'} <small>fps</small></p>
+          <Spark values={fps} max={Math.max(60, ...fps)} label={`Frames per second over the last minute, now ${now ? now.fps : 'not measured yet'}`} />
+          <p className="mon-note">{!now ? 'Measuring…' : now.slow ? `${now.slow} stutters (> 50 ms) in the last second` : 'No stutters in the last second'}</p>
+          <p className="mon-note">Average of the last second, from the frames this page really drew.</p>
         </section>
         <section className="mon-card" aria-label="Memory">
           <h3>Memory (JS heap)</h3>

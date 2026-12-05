@@ -87,6 +87,20 @@ test('pipes, ps and kill in the Terminal', async ({ page }) => {
   await expect(win(page, 'Files')).toHaveCount(0);
 });
 
+test('Activity Monitor frame rate agrees with an independent count of the frames drawn', async ({ page }) => {
+  await dock(page, 'Activity Monitor').click();
+  const card = win(page, 'Activity Monitor').getByRole('region', { name: 'Frame rate' });
+  await expect(card.locator('.mon-big')).toContainText(/^\d+ fps/, { timeout: 8000 });
+  await page.waitForTimeout(1500);
+  const real = await page.evaluate(() => new Promise<number>((done) => {
+    let n = 0, first = 0;
+    const tick = (t: number) => { if (!first) first = t; else n++; if (t - first < 2000) requestAnimationFrame(tick); else done((n * 1000) / (t - first)); };
+    requestAnimationFrame(tick);
+  }));
+  const shown = Number((await card.locator('.mon-big').innerText()).split(' ')[0]);
+  expect(Math.abs(shown - real), `shown ${shown}, counted ${real.toFixed(1)}`).toBeLessThanOrEqual(Math.max(5, real * 0.15));
+});
+
 test('Activity Monitor shows live numbers and quits a window', async ({ page }) => {
   await dock(page, 'Activity Monitor').click();
   const m = win(page, 'Activity Monitor');

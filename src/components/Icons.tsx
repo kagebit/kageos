@@ -3,13 +3,16 @@ export function IconSprite() {
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
       <defs>
-        <symbol id="kage" viewBox="54 6 512 512">
+        <g id="kage-bare">
           <path d="M262 112C270 96 296 92 304 110C322 150 396 226 396 322C396 394 334 440 256 440C178 440 116 394 116 322C116 240 222 196 262 112Z" fill="var(--kage-body)" stroke="var(--kage-rim)" strokeWidth="14" />
           <g fill="#FF3B5C">
             <path d="M450 282C466 274 482 280 498 268L502 298C488 306 474 302 460 310Z" opacity=".82" />
             <path d="M378 300C404 290 428 298 450 282L460 310C438 324 408 318 384 330Z" />
             <path d="M112 296Q256 344 404 296L406 324Q256 372 110 324Z" />
           </g>
+        </g>
+        <symbol id="kage" viewBox="54 6 512 512">
+          <use href="#kage-bare" />
           <g fill="#FFFFFF"><ellipse cx="216" cy="232" rx="22" ry="33" /><ellipse cx="304" cy="232" rx="22" ry="33" /></g>
         </symbol>
         <symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M7 10l3 2.5L7 15M12 15h5" /></symbol>

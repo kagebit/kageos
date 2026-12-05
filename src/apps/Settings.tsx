@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useBoot } from '../boot/store';
 import { MAX_TOTAL, Vfs, VfsError } from '../vfs/core';
 import { useVfs } from '../vfs/store';
 import { useWm } from '../wm/store';
@@ -77,6 +78,11 @@ export function Settings() {
         <h2 id="set-win">Windows</h2>
         <p>The layout of your windows is remembered between visits.</p>
         <div className="set-row"><button onClick={resetWindows}>Back to the start layout</button></div>
+      </section>
+      <section aria-labelledby="set-start">
+        <h2 id="set-start">Startup</h2>
+        <p>Kage wakes up on your first visit only.</p>
+        <div className="set-row"><button onClick={() => useBoot.getState().play()}>Replay the intro</button></div>
       </section>
       <section aria-labelledby="set-priv">
         <h2 id="set-priv">Privacy</h2>

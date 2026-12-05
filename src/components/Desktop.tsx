@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { keyToAction, workArea, type Rect, type snapTarget } from '../wm/reducer';
 import { useWm } from '../wm/store';
+import { Boot } from '../boot/Boot';
+import { useBoot } from '../boot/store';
 import { Dock } from './Dock';
-import { Icon, IconSprite } from './Icons';
+import { Hills } from './Hills';
+import { IconSprite } from './Icons';
 import { MenuBar, newNote } from './MenuBar';
 import { ContextMenu, SEP, useContextMenu } from './ContextMenu';
 import { WindowView } from './Window';
@@ -21,12 +24,11 @@ function Wallpaper() {
   return (
     <div className="wall" aria-hidden="true">
       <span className="moon" />
-      <svg className="hills" viewBox="0 0 1440 560" preserveAspectRatio="none">
-        <path d="M0 260C180 190 330 170 520 220C700 268 820 190 1010 170C1180 152 1320 210 1440 240V560H0Z" fill="var(--hill-1)" />
-        <path d="M0 360C220 300 420 250 640 300C820 342 980 290 1160 300C1300 308 1380 330 1440 340V560H0Z" fill="var(--hill-2)" />
-        <path d="M0 450C260 420 520 400 760 430C1000 460 1220 420 1440 430V560H0Z" fill="var(--hill-3)" />
+      <Hills />
+      <svg className="tiny-kage" viewBox="54 6 512 512">
+        <use href="#kage-bare" />
+        <g className="eyes" fill="#FFFFFF"><ellipse cx="216" cy="232" rx="22" ry="33" /><ellipse cx="304" cy="232" rx="22" ry="33" /></g>
       </svg>
-      <Icon name="kage" className="tiny-kage" />
     </div>
   );
 }
@@ -34,10 +36,12 @@ function Wallpaper() {
 export function Desktop() {
   const { state, dispatch } = useWm();
   const [snap, setSnap] = useState<Snap>(null);
+  const booting = useBoot((s) => s.playing);
 
   useEffect(() => {
     const onResize = () => dispatch({ type: 'viewport', w: window.innerWidth, h: window.innerHeight });
     const onKey = (e: KeyboardEvent) => {
+      if (useBoot.getState().playing) return;
       const a = keyToAction(useWm.getState().state, { key: e.key, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, shift: e.shiftKey });
       if (a) { e.preventDefault(); dispatch(a); }
     };
@@ -64,21 +68,25 @@ export function Desktop() {
     ]);
   };
   return (
-    <div className="desktop" onContextMenu={desktopMenu}>
+    <div className={`desktop${booting ? ' booting' : ''}`} onContextMenu={desktopMenu}>
       <IconSprite />
       <Wallpaper />
-      <MenuBar />
-      <main aria-label="Desktop">
-        <AnimatePresence>
-          {/* A stable DOM order (creation): raising a window only changes its z-index, so focus inside stays put. */}
-          {Object.values(state.windows).map((w) => (
-            <WindowView key={w.id} win={w} z={10 + state.order.indexOf(w.id)} focused={state.focused === w.id} onSnapPreview={setSnap} />
-          ))}
-        </AnimatePresence>
-      </main>
-      {ghost && <div className="snap-ghost" style={{ left: ghost.x, top: ghost.y, width: ghost.w, height: ghost.h }} />}
-      <Dock />
-      <ContextMenu />
+      {/* Loaded and visible under the startup, but out of reach until it ends. */}
+      <div inert={booting}>
+        <MenuBar />
+        <main aria-label="Desktop">
+          <AnimatePresence>
+            {/* A stable DOM order (creation): raising a window only changes its z-index, so focus inside stays put. */}
+            {Object.values(state.windows).map((w) => (
+              <WindowView key={w.id} win={w} z={10 + state.order.indexOf(w.id)} focused={state.focused === w.id} onSnapPreview={setSnap} />
+            ))}
+          </AnimatePresence>
+        </main>
+        {ghost && <div className="snap-ghost" style={{ left: ghost.x, top: ghost.y, width: ghost.w, height: ghost.h }} />}
+        <Dock />
+        <ContextMenu />
+      </div>
+      {booting && <Boot />}
     </div>
   );
 }

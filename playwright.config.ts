@@ -12,6 +12,8 @@ export default defineConfig({
     viewport: { width: 1440, height: 900 },
     launchOptions: { executablePath: process.env.CHROME_PATH ?? '/usr/bin/chromium' },
     trace: 'off',
+    // A returning visitor, so the startup does not play; boot.spec.ts starts with an empty browser.
+    storageState: { cookies: [], origins: [{ origin: 'http://127.0.0.1:4403', localStorage: [{ name: 'kageos:boot', value: '1' }] }] },
   },
   webServer: {
     command: 'npx vite preview --host 127.0.0.1 --port 4403 --strictPort',

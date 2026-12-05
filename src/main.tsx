@@ -9,6 +9,8 @@ import './styles/tokens.css';
 import './styles/app.css';
 import './styles/apps.css';
 import './styles/pages.css';
+import './styles/boot.css';
+import { bootOnFirstVisit } from './boot/store';
 import { Desktop } from './components/Desktop';
 import { Gate, isSmallOrTouchOnly } from './components/Gate';
 import { pickLang } from './i18n';
@@ -22,7 +24,7 @@ const legal = findLegal(location.pathname);
 function App() {
   const lang = new URLSearchParams(location.search).get('lang') === 'es' ? 'es' : pickLang();
   const [entered, setEntered] = useState(() => !isSmallOrTouchOnly());
-  return entered ? <Desktop /> : <Gate lang={lang} onEnter={() => setEntered(true)} />;
+  return entered ? <Desktop /> : <Gate lang={lang} onEnter={() => { bootOnFirstVisit(); setEntered(true); }} />;
 }
 
 if (legal) {
@@ -36,5 +38,6 @@ if (legal) {
     dispatch({ type: 'launch', app: 'files', title: 'Files' });
     dispatch({ type: 'launch', app: 'terminal', title: 'Terminal' });
   }
+  if (!isSmallOrTouchOnly()) bootOnFirstVisit(); // a phone sees it after "Enter anyway"
   root.render(<StrictMode><App /></StrictMode>);
 }

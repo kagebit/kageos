@@ -39,9 +39,10 @@ describe('shared site kit', () => {
   });
 
   test('privacy and cookies say where data lives and that there is no network', () => {
-    for (const s of ['IndexedDB', 'kageos:layout', 'no network requests', "connect-src 'none'"]) expect(text('en', 'privacy')).toContain(s);
-    for (const s of ['IndexedDB', 'kageos:layout', 'no hace peticiones de red', "connect-src 'none'"]) expect(text('es', 'privacy')).toContain(s);
+    for (const s of ['IndexedDB', 'kageos:layout', 'kageos:boot', 'no network requests', "connect-src 'none'"]) expect(text('en', 'privacy')).toContain(s);
+    for (const s of ['IndexedDB', 'kageos:layout', 'kageos:boot', 'no hace peticiones de red', "connect-src 'none'"]) expect(text('es', 'privacy')).toContain(s);
     expect(text('en', 'cookies')).toContain('no cookies');
+    for (const lang of ['en', 'es'] as const) expect(text(lang, 'cookies')).toContain('kageos:boot');
   });
 
   test('third-party lists the fonts and libraries; nothing from Apple anywhere', () => {

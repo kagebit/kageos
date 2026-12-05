@@ -12,7 +12,7 @@ export const PAGES: Record<Lang, Record<LegalPage, PageDef>> = {
       body: (<>
         <p>Contact details for the person or organisation responsible will be added before publication.</p>
         <h2>Everything stays in your browser</h2>
-        <p>kageOS runs entirely in this browser. The files you create, import or edit are kept in this browser's IndexedDB (database <C>kageos</C>), and the window layout in <C>localStorage</C> (key <C>kageos:layout</C>). Nothing is sent to a server: kageOS makes <strong>no network requests</strong>, and its security policy forbids them (<C>connect-src 'none'</C>).</p>
+        <p>kageOS runs entirely in this browser. The files you create, import or edit are kept in this browser's IndexedDB (database <C>kageos</C>), and the window layout and a mark that you have already seen the startup animation in <C>localStorage</C> (keys <C>kageos:layout</C> and <C>kageos:boot</C>). Nothing is sent to a server: kageOS makes <strong>no network requests</strong>, and its security policy forbids them (<C>connect-src 'none'</C>).</p>
         <h2>Files from your computer</h2>
         <p>When you drop or import a file, it is read inside the page (text only, up to 256 KB) and stored in IndexedDB. It is never uploaded.</p>
         <h2>Links to other sites</h2>
@@ -55,12 +55,13 @@ export const PAGES: Record<Lang, Record<LegalPage, PageDef>> = {
     cookies: {
       title: 'Cookies and storage',
       body: (<>
-        <p>kageOS sets <strong>no cookies</strong>. It keeps two things in this browser, only so the desktop works:</p>
+        <p>kageOS sets <strong>no cookies</strong>. It keeps three things in this browser, only so the desktop works:</p>
         <ul>
           <li>IndexedDB database <C>kageos</C>: your virtual files.</li>
           <li><C>localStorage</C> key <C>kageos:layout</C>: where your windows were.</li>
+          <li><C>localStorage</C> key <C>kageos:boot</C>: that the startup animation has already played here, so it does not play again.</li>
         </ul>
-        <p>Neither is sent anywhere. To delete them, clear this site's data in your browser's settings.</p>
+        <p>None of them is sent anywhere. To delete them, clear this site's data in your browser's settings.</p>
       </>),
     },
   },
@@ -70,7 +71,7 @@ export const PAGES: Record<Lang, Record<LegalPage, PageDef>> = {
       body: (<>
         <p>Los datos de contacto de la persona u organización responsable se añadirán antes de publicar.</p>
         <h2>Todo se queda en tu navegador</h2>
-        <p>kageOS funciona entero en este navegador. Los archivos que creas, importas o editas se guardan en el IndexedDB de este navegador (base de datos <C>kageos</C>), y la disposición de las ventanas en <C>localStorage</C> (clave <C>kageos:layout</C>). No se envía nada a ningún servidor: kageOS <strong>no hace peticiones de red</strong>, y su política de seguridad las prohíbe (<C>connect-src 'none'</C>).</p>
+        <p>kageOS funciona entero en este navegador. Los archivos que creas, importas o editas se guardan en el IndexedDB de este navegador (base de datos <C>kageos</C>), y la disposición de las ventanas y una marca de que ya viste la animación de arranque en <C>localStorage</C> (claves <C>kageos:layout</C> y <C>kageos:boot</C>). No se envía nada a ningún servidor: kageOS <strong>no hace peticiones de red</strong>, y su política de seguridad las prohíbe (<C>connect-src 'none'</C>).</p>
         <h2>Archivos de tu ordenador</h2>
         <p>Cuando sueltas o importas un archivo, se lee dentro de la página (solo texto, hasta 256 KB) y se guarda en IndexedDB. Nunca se sube.</p>
         <h2>Enlaces a otros sitios</h2>
@@ -113,10 +114,11 @@ export const PAGES: Record<Lang, Record<LegalPage, PageDef>> = {
     cookies: {
       title: 'Cookies y almacenamiento',
       body: (<>
-        <p>kageOS <strong>no usa cookies</strong>. Guarda dos cosas en este navegador, solo para que el escritorio funcione:</p>
+        <p>kageOS <strong>no usa cookies</strong>. Guarda tres cosas en este navegador, solo para que el escritorio funcione:</p>
         <ul>
           <li>Base de datos IndexedDB <C>kageos</C>: tus archivos virtuales.</li>
           <li>Clave de <C>localStorage</C> <C>kageos:layout</C>: dónde estaban tus ventanas.</li>
+          <li>Clave de <C>localStorage</C> <C>kageos:boot</C>: que la animación de arranque ya se vio aquí, para no repetirla.</li>
         </ul>
         <p>Ninguna se envía a ningún sitio. Para borrarlas, borra los datos de este sitio en los ajustes del navegador.</p>
       </>),

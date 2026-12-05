@@ -14,7 +14,7 @@ export const T = {
     siteTitle: 'kageOS',
     openDesktop: 'Open the desktop',
     about: 'About kageOS',
-    aboutBody: 'A desktop that lives in your browser, inspired by classic desktop operating systems. Everything stays in this browser: files in IndexedDB, the window layout in localStorage, and no network requests.',
+    aboutBody: 'A desktop that lives in your browser, inspired by classic desktop operating systems. Everything stays in this browser: files in IndexedDB, the window layout and the "startup seen" mark in localStorage, and no network requests.',
   },
   es: {
     gateTitle: 'kageOS se disfruta en ordenador.',
@@ -27,6 +27,6 @@ export const T = {
     siteTitle: 'kageOS',
     openDesktop: 'Abrir el escritorio',
     about: 'Acerca de kageOS',
-    aboutBody: 'Un escritorio que vive en tu navegador, inspirado en los escritorios clásicos. Todo se queda en este navegador: los archivos en IndexedDB, la disposición de las ventanas en localStorage, y ninguna petición de red.',
+    aboutBody: 'Un escritorio que vive en tu navegador, inspirado en los escritorios clásicos. Todo se queda en este navegador: los archivos en IndexedDB, la disposición de las ventanas y la marca de «arranque visto» en localStorage, y ninguna petición de red.',
   },
 } satisfies Record<Lang, Record<string, string>>;

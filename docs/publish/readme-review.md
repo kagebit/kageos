@@ -50,5 +50,5 @@ HEADED=1 npm run build && HEADED=1 npm run fps   # ventana visible: la cifra que
 ```
 
 ## Licencias
-Código: MIT (`LICENSE`). Fuentes: Geist y Geist Mono, SIL OFL 1.1 (@fontsource). Los nombres Kage y kagebit y la mascota no están cubiertos por la licencia del código. No se usa nada de Apple.
+Código: MIT (`LICENSE`). Fuentes: Geist y Geist Mono, SIL OFL 1.1 (@fontsource). Los nombres Kage y kagebit y la mascota no están cubiertos por la licencia del código. No se usa ningún logotipo, fuente, icono ni nombre de producto de ningún fabricante de sistemas operativos.
 ````

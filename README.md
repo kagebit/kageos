@@ -21,6 +21,19 @@ npx playwright test   # after the build: Terminal, Files, persistence, no networ
 Serve the production build (`dist/`) as a single-page app: unknown paths without an extension, such as
 `/es/privacy/`, must answer with `index.html`. `public/_headers` holds the response headers for the host.
 
+## Startup, Search and Overview
+- **Startup:** on the first visit only, Kage wakes on the desktop's wallpaper and flies to its hill (2.4 s).
+  Click, Skip, Esc or any key (not Tab or a modifier alone) ends it, and nothing reaches the windows. With
+  reduced motion it is a still frame of 0.6 s and a fade. `kageos:boot` in localStorage remembers it (if
+  storage is blocked it never plays); Settings and Search can replay it.
+- **Search** (Ctrl+K, Ctrl+Space or the menu bar): apps, files of the virtual disk (name, path and text)
+  with a preview, and actions. ↑ ↓ move, Enter opens, Ctrl+Enter shows in Files, Tab jumps to the next
+  group, `>` lists only actions, `~` only files, Esc closes and gives the keyboard back. Resetting the disk
+  only opens its confirmation in Settings.
+- **Overview** (Alt+O, the menu bar or Search): every window at once in opening order, minimized ones
+  apart. Arrows move, Enter shows, 1–9 jump to that window, Del closes, Esc goes back as it was. Past 8
+  windows the grid gets denser, then scrolls by screenfuls (arrows or wheel).
+
 ## Files stay in your browser
 The virtual disk lives in this browser's IndexedDB (`src/vfs/`). If IndexedDB is not available it runs in
 memory and the menu bar says "Not saved". Files dropped or imported from your computer are read in the
@@ -29,7 +42,7 @@ with `connect-src 'none'`: kageOS makes no network requests.
 
 ## Terminal (kagesh)
 `help` lists the commands (`man NAME` explains one): files (`ls -l tree cd pwd cat less head tail mkdir touch
-rm rmdir mv cp stat du find`), text (`grep wc sort uniq echo`), the system (`ps top kill free df uptime date
+rm rmdir mv cp stat du find`), text (`grep [-r] wc sort uniq echo`), the system (`ps top kill free df uptime date
 whoami uname neofetch`), and `edit FILE` (opens Notes), `copy` (to your clipboard), `open`, `dojo`.
 Quotes, `~`, pipes (`cat notes/welcome.md | grep Kage | wc -l`) and one `>` or `>>` at the end; Tab completes, ↑ ↓ walk the history. It is its own small
 parser over the virtual disk: nothing typed is ever evaluated as code. `dojo` (or the button) opens
@@ -48,19 +61,22 @@ Drag a window by its title bar, resize it from any edge or corner, drop it on th
 to fill that half, or on the top edge to maximize. Double-click the title bar to maximize or restore.
 The Dock opens an app, or brings its window back if it is already open.
 
-Shortcuts: Ctrl/Cmd+W close, Ctrl/Cmd+M minimize, Ctrl+Tab next window. A browser tab keeps Ctrl+W and
+Shortcuts: Ctrl+K or Ctrl+Space search, Alt+O Overview, Ctrl/Cmd+W close, Ctrl/Cmd+M minimize, Ctrl+Tab next window. A browser tab keeps Ctrl+W and
 Ctrl+Tab for itself, so the same work with Alt: Alt+W, Alt+M, Alt+` next, Alt+←/→ halves, Alt+↑ maximize,
 Alt+↓ restore.
 
-## Measuring FPS while dragging
-```
-npm run build && npm run fps              # headless (a smoke test, not a real display)
-HEADED=1 npm run build && HEADED=1 npm run fps   # a visible browser window: the number that matters
-```
-It drags the Terminal along a circle for 5 s (`DRAG_SECONDS` to change it) and prints average FPS,
-p95 frame time, long frames (> 20 ms) and whether the window really followed the pointer.
+## Measuring FPS
+`npm run fps` measures the built app in three scenarios: the startup (first visit), dragging a window and
+opening and closing the Overview with eight windows. Only a run in a visible window on real graphics counts.
+On Windows with the repository in WSL:
+
+1. In WSL: `cd ~/kagebit/kageos && npm run build && npx vite preview --host 127.0.0.1 --port 4471 --strictPort` (leave it running).
+2. In PowerShell: `$env:HEADED='1'; $env:BASE_URL='http://127.0.0.1:4471/'; node \\wsl.localhost\Debian\home\nox\kagebit\kageos\scripts\fps.mjs`
+3. Chrome opens for about 20 s: keep it in sight and do not touch the mouse or keyboard.
+4. Read `avgFps`, `p95FrameMs` and `longFrames` under `boot`, `drag` and `overview`; with a `warning` line the run does not count.
+5. Stop the preview with Ctrl+C. Elsewhere: `HEADED=1 npm run fps` after the build.
 
 ## Licences
 Code: MIT (`LICENSE`). Fonts: Geist and Geist Mono, SIL OFL 1.1, via @fontsource 5.3.0 (mockup fonts and
 their licence texts: `design/mockups/FONTS.md`). The Kage name, the kagebit name and the mascot are not
-covered by the code licence. Nothing from Apple is used: no logo, no San Francisco font, no icons.
+covered by the code licence. No logo, font, icon or product name of any operating system vendor is used.

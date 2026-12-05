@@ -14,4 +14,4 @@ SIL Open Font License 1.1; the full licence texts are in `fonts/licenses/`. File
 
 Other assets: Kage (the mascot) is kagebit's own drawing from `_hq/brand/kage.svg`; it is not covered by the
 code licence (see the future TRADEMARKS.md). Every icon is drawn for this project (24 px grid, 2 px stroke).
-Nothing from Apple: no logo, no San Francisco font, no icons, and the word "macOS" appears nowhere.
+No logo, font, icon or product name of any operating system vendor.

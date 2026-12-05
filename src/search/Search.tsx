@@ -24,9 +24,9 @@ function Foot({ found, wide }: { found: Found; wide: boolean }) {
   return (
     <div className="find-foot">
       <Key k="↑ ↓">move</Key>
-      <Key k="↵">{none ? 'create' : mode === 'actions' ? 'run' : 'open'}</Key>
-      {none ? <Key k="Esc">close</Key>
-        : mode === 'actions' ? <Key k="Backspace">leave actions</Key>
+      <Key k="↵">{mode === 'actions' ? 'run' : none ? 'create' : 'open'}</Key>
+      {mode === 'actions' ? <Key k="Backspace">leave actions</Key>
+        : none ? <Key k="Esc">close</Key>
         : idle ? <><Key k=">">actions</Key><Key k="~">files</Key></>
         : <>{wide && <Key k="Ctrl ↵">show in Files</Key>}<Key k="Tab">next group</Key><Key k=">">actions only</Key></>}
       <span className="find-count" role="status">{idle ? 'opens with Ctrl K' : total}</span>

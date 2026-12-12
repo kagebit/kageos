@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { keyToAction, workArea, type Rect, type snapTarget } from '../wm/reducer';
 import { useWm } from '../wm/store';
@@ -43,8 +43,10 @@ export function Desktop() {
   const booting = useBoot((s) => s.playing);
   const panel = useUi((s) => s.panel);
 
-  // Search and the Overview, before any app sees the keys.
-  useEffect(() => {
+  // Search and the Overview, before any app sees the keys. Layout effects, not passive ones: the Terminal's prompt
+  // takes the focus (autoFocus) when the DOM is committed, and a passive effect only runs after the first paint,
+  // so a key pressed in between reached the prompt with no shortcut listening (Ctrl+K opened nothing).
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (useBoot.getState().playing) return;
       const p = panelShortcut({ key: e.key, code: e.code, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, shift: e.shiftKey });
@@ -59,8 +61,8 @@ export function Desktop() {
     return () => window.removeEventListener('keydown', onKey, true);
   }, []);
 
-  useEffect(() => {
-    const onResize = () => dispatch({ type: 'viewport', w: window.innerWidth, h: window.innerHeight });
+  useLayoutEffect(() => {
+    const onResize =() => dispatch({ type: 'viewport', w: window.innerWidth, h: window.innerHeight });
     const onKey = (e: KeyboardEvent) => {
       if (useBoot.getState().playing || useUi.getState().panel) return;
       const a = keyToAction(useWm.getState().state, { key: e.key, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, shift: e.shiftKey });

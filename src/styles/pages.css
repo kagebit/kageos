@@ -43,7 +43,7 @@
 .kit-legal h2 { margin: 48px 0 12px; font: 600 1.5625rem/1.25 var(--kit-display, inherit); text-wrap: balance; }
 .kit-legal p, .kit-legal ul { margin: 0 0 16px; text-wrap: pretty; }
 .kit-legal li { margin-bottom: 6px; }
-.kit-legal code { font: 0.9em/1 var(--kit-mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+.kit-legal code { font: max(0.8125rem, 0.9em)/1 var(--kit-mono, ui-monospace, monospace); overflow-wrap: anywhere; }
 
 /* About app: the same footer inside a window */
 .about { height: 100%; overflow: auto; padding: 24px; user-select: text; }

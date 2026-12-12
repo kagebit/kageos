@@ -51,3 +51,8 @@
 .about p { color: var(--muted); max-width: 60ch; }
 .about .kit-foot { margin-top: 24px; }
 .about .kit-in { padding: 24px 0 0; }
+/* kagebit logo on the policy pages and the footer wordmark (manual §04: horizontal ≥ 96 px, wordmark ≥ 72 px) */
+.legal-top { display: flex; align-items: center; gap: 16px; }
+.legal-top .legal-logo { width: 120px; }
+.kit-foot .foot-logo { padding-bottom: 0; }
+.kit-foot .foot-logo .logo { width: 120px; }

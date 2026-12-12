@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { Hills } from '../components/Hills';
+import { Logo } from '../components/Logo';
 import { BOOT_MS, STILL_MS, skips, useBoot } from './store';
 
 /** The key that skipped is eaten until it is released, so its auto-repeat never reaches a window either. */
@@ -75,7 +76,7 @@ export function Boot() {
       <div className="boot-sky" aria-hidden="true"><span className="boot-moon" /><Hills /><span className="boot-veil" /></div>
       <span className="boot-shadow" aria-hidden="true" />
       <div className="boot-kage"><BootKage /></div>
-      <div className="boot-title"><h1>kageOS</h1><p>A desktop that lives in your browser.</p></div>
+      <div className="boot-title"><h1>kageOS</h1><p>A desktop that lives in your browser.</p><Logo label="kagebit" className="boot-logo" /></div>
       <button className="boot-skip" aria-keyshortcuts="Escape">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" className="t" /><circle cx="12" cy="12" r="9" className="v" pathLength="100" /></svg>
         <span>Skip</span> <kbd>Esc</kbd> <small>or click, or any key</small>

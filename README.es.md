@@ -47,4 +47,4 @@ Arrastra por la barra de título, redimensiona desde bordes y esquinas, suelta e
 5. Para el servidor con Ctrl+C. En otros equipos: `HEADED=1 npm run fps` después de la build.
 
 ## Licencias
-Código: MIT (`LICENSE`). Fuentes: Geist y Geist Mono, SIL OFL 1.1 (@fontsource). Los nombres Kage y kagebit y la mascota no están cubiertos por la licencia del código. No se usa ningún logotipo, fuente, icono ni nombre de producto de ningún fabricante de sistemas operativos.
+Código: MIT (`LICENSE`). Fuentes: Hanken Grotesk y JetBrains Mono, las tipografías de la marca kagebit, SIL OFL 1.1 (`src/fonts/`). Los nombres Kage y kagebit y la mascota no están cubiertos por la licencia del código. No se usa ningún logotipo, fuente, icono ni nombre de producto de ningún fabricante de sistemas operativos.

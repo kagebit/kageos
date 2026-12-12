@@ -19,8 +19,10 @@
 .find-row .tile svg.ico { width: 17px; height: 17px; }
 .find-row .n { max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
 .find-row .s { flex: 1; min-width: 0; overflow: hidden; text-align: right; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; }
-.find-row[aria-selected="true"] .s { color: #B9B6C9; }
-.find-row.danger .n { color: #FF5C76; } /* scarf, lifted to 4.5:1 on the selected row */
+.find-row[aria-selected="true"] .s { color: var(--kb-niebla); }
+.find-row.danger .n { color: var(--kb-sello-luz); } /* «sello luz»: danger, next to its word */
+/* on the selected row «sello luz» reaches only 4.2:1: lifted toward stone, as the old value was */
+.find-row.danger[aria-selected="true"] .n { color: color-mix(in oklab, var(--kb-sello-luz) 78%, var(--kb-piedra)); }
 .find mark { background: none; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .find kbd { white-space: nowrap; color: var(--text); }
 .find-none { display: grid; gap: 4px; padding: 16px 10px; overflow-wrap: anywhere; }

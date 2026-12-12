@@ -46,7 +46,7 @@ describe('shared site kit', () => {
   });
 
   test('third-party lists the fonts and libraries; nothing from Apple anywhere', () => {
-    for (const s of ['Geist', 'Open Font License', 'React', 'Zustand', 'Motion', 'Vite']) expect(text('en', 'third-party')).toContain(s);
+    for (const s of ['Hanken Grotesk', 'JetBrains Mono', 'Open Font License', 'React', 'Zustand', 'Motion', 'Vite']) expect(text('en', 'third-party')).toContain(s);
     for (const lang of ['en', 'es'] as const) for (const page of LEGAL_PAGES) expect(text(lang, page)).not.toMatch(/apple|macos/i);
   });
 });

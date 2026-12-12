@@ -43,13 +43,13 @@ export const PAGES: Record<Lang, Record<LegalPage, PageDef>> = {
       body: (<>
         <p>kageOS is built with these open-source projects. Their licences apply to them, not the MIT licence of kageOS.</p>
         <ul>
-          <li>Geist and Geist Mono fonts (The Geist Project Authors), SIL Open Font License 1.1, packaged by Fontsource.</li>
+          <li>Hanken Grotesk and JetBrains Mono, the kagebit brand typefaces, SIL Open Font License 1.1.</li>
           <li>React and React DOM (Meta Platforms, Inc. and affiliates), MIT.</li>
           <li>Zustand (Paul Henschel), MIT.</li>
           <li>Motion (Motion Division Ltd), MIT.</li>
           <li>Vite (VoidZero Inc. and Vite contributors), MIT, used to build the site.</li>
         </ul>
-        <p>Full licence texts, served with this site: <a href="/licenses/fontsource-geist.txt">Geist</a> · <a href="/licenses/fontsource-geist-mono.txt">Geist Mono</a> · <a href="/licenses/react.txt">React</a> · <a href="/licenses/react-dom.txt">React DOM</a> · <a href="/licenses/scheduler.txt">Scheduler</a> · <a href="/licenses/zustand.txt">Zustand</a> · <a href="/licenses/motion.txt">Motion</a> · <a href="/licenses/framer-motion.txt">framer-motion</a> · <a href="/licenses/motion-dom.txt">motion-dom</a> · <a href="/licenses/motion-utils.txt">motion-utils</a> · <a href="/licenses/tslib.txt">tslib</a> · <a href="/licenses/vite.txt">Vite</a>.</p>
+        <p>Full licence texts, served with this site: <a href="/licenses/hanken-grotesk-OFL.txt">Hanken Grotesk</a> · <a href="/licenses/jetbrains-mono-OFL.txt">JetBrains Mono</a> · <a href="/licenses/react.txt">React</a> · <a href="/licenses/react-dom.txt">React DOM</a> · <a href="/licenses/scheduler.txt">Scheduler</a> · <a href="/licenses/zustand.txt">Zustand</a> · <a href="/licenses/motion.txt">Motion</a> · <a href="/licenses/framer-motion.txt">framer-motion</a> · <a href="/licenses/motion-dom.txt">motion-dom</a> · <a href="/licenses/motion-utils.txt">motion-utils</a> · <a href="/licenses/tslib.txt">tslib</a> · <a href="/licenses/vite.txt">Vite</a>.</p>
       </>),
     },
     cookies: {
@@ -102,13 +102,13 @@ export const PAGES: Record<Lang, Record<LegalPage, PageDef>> = {
       body: (<>
         <p>kageOS está hecho con estos proyectos de código abierto. Se rigen por sus propias licencias, no por la licencia MIT de kageOS.</p>
         <ul>
-          <li>Fuentes Geist y Geist Mono (The Geist Project Authors), SIL Open Font License 1.1, empaquetadas por Fontsource.</li>
+          <li>Hanken Grotesk y JetBrains Mono, las tipografías de la marca kagebit, SIL Open Font License 1.1.</li>
           <li>React y React DOM (Meta Platforms, Inc. y afiliadas), MIT.</li>
           <li>Zustand (Paul Henschel), MIT.</li>
           <li>Motion (Motion Division Ltd), MIT.</li>
           <li>Vite (VoidZero Inc. y colaboradores de Vite), MIT, para construir el sitio.</li>
         </ul>
-        <p>Textos completos de las licencias, servidos con esta web: <a href="/licenses/fontsource-geist.txt">Geist</a> · <a href="/licenses/fontsource-geist-mono.txt">Geist Mono</a> · <a href="/licenses/react.txt">React</a> · <a href="/licenses/react-dom.txt">React DOM</a> · <a href="/licenses/scheduler.txt">Scheduler</a> · <a href="/licenses/zustand.txt">Zustand</a> · <a href="/licenses/motion.txt">Motion</a> · <a href="/licenses/framer-motion.txt">framer-motion</a> · <a href="/licenses/motion-dom.txt">motion-dom</a> · <a href="/licenses/motion-utils.txt">motion-utils</a> · <a href="/licenses/tslib.txt">tslib</a> · <a href="/licenses/vite.txt">Vite</a>.</p>
+        <p>Textos completos de las licencias, servidos con esta web: <a href="/licenses/hanken-grotesk-OFL.txt">Hanken Grotesk</a> · <a href="/licenses/jetbrains-mono-OFL.txt">JetBrains Mono</a> · <a href="/licenses/react.txt">React</a> · <a href="/licenses/react-dom.txt">React DOM</a> · <a href="/licenses/scheduler.txt">Scheduler</a> · <a href="/licenses/zustand.txt">Zustand</a> · <a href="/licenses/motion.txt">Motion</a> · <a href="/licenses/framer-motion.txt">framer-motion</a> · <a href="/licenses/motion-dom.txt">motion-dom</a> · <a href="/licenses/motion-utils.txt">motion-utils</a> · <a href="/licenses/tslib.txt">tslib</a> · <a href="/licenses/vite.txt">Vite</a>.</p>
       </>),
     },
     cookies: {

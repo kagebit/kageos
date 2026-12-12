@@ -1,10 +1,8 @@
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-// Fonts: OFL, bundled from @fontsource and served from this origin (no CDN).
-import '@fontsource/geist/400.css';
-import '@fontsource/geist/500.css';
-import '@fontsource/geist/600.css';
-import '@fontsource/geist-mono/400.css';
+// The kagebit brand: palette (src/palette, synced from _hq/kit/palette) and its two typefaces (OFL, served from this origin).
+import './palette/kagebit.css';
+import './fonts/fonts.css';
 import './styles/tokens.css';
 import './styles/app.css';
 import './styles/apps.css';

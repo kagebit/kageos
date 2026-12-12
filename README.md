@@ -77,6 +77,6 @@ On Windows with the repository in WSL:
 5. Stop the preview with Ctrl+C. Elsewhere: `HEADED=1 npm run fps` after the build.
 
 ## Licences
-Code: MIT (`LICENSE`). Fonts: Geist and Geist Mono, SIL OFL 1.1, via @fontsource 5.3.0 (mockup fonts and
-their licence texts: `design/mockups/FONTS.md`). The Kage name, the kagebit name and the mascot are not
+Code: MIT (`LICENSE`). Fonts: Hanken Grotesk and JetBrains Mono, the kagebit brand typefaces, SIL OFL 1.1
+(`src/fonts/`, licence texts in `public/licenses/`; mockup fonts: `design/mockups/FONTS.md`). The Kage name, the kagebit name and the mascot are not
 covered by the code licence. No logo, font, icon or product name of any operating system vendor is used.

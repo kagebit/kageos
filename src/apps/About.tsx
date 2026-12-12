@@ -1,3 +1,4 @@
+import { Logo } from '../components/Logo';
 import { SiteFooter } from '../components/SiteFooter';
 import { T } from '../i18n';
 import { VERSION } from '../shell/commands';
@@ -20,6 +21,7 @@ export function About() {
   const t = T.en; // the desktop is in English for now
   return (
     <div className="about">
+      <Logo label="kagebit" className="about-logo" />
       <h2>{t.about} <small className="mon-note">version {VERSION}</small></h2>
       <p>{t.aboutBody}</p>
       <h3 id="shortcuts" tabIndex={-1}>Keyboard shortcuts</h3>

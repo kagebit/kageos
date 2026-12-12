@@ -77,3 +77,8 @@ svg.ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-wi
 @media (prefers-reduced-motion: reduce) {
   .dock-app .tip { transition: none; }
 }
+/* the kagebit logo (components/Logo.tsx) */
+.logo-box { display: contents; }
+.logo { display: block; height: auto; overflow: visible; }
+.logo .seal { fill: var(--logo-seal); }
+.logo .ink { fill: var(--logo-ink); }

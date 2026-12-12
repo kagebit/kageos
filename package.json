@@ -14,8 +14,6 @@
     "fps": "node scripts/fps.mjs"
   },
   "dependencies": {
-    "@fontsource/geist": "5.3.0",
-    "@fontsource/geist-mono": "5.3.0",
     "motion": "14.14.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

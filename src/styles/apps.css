@@ -37,7 +37,7 @@
 .item .name { max-width: 100%; overflow-wrap: anywhere; }
 .item.editing input { width: 100%; padding: 2px 4px; border: 1px solid var(--accent-line); border-radius: 5px; background: var(--surface-2); color: var(--text); font: inherit; text-align: center; }
 .glyph { display: block; width: 46px; height: 38px; border: 1.5px solid var(--muted); border-radius: 6px; background: var(--surface-2); }
-.glyph.dir { border-top-left-radius: 2px; box-shadow: inset 0 8px 0 -6px var(--muted); background: #1E2142; border-color: #5A5880; }
+.glyph.dir { border-top-left-radius: 2px; box-shadow: inset 0 8px 0 -6px var(--muted); background: var(--kb-superficie); border-color: color-mix(in oklab, var(--kb-niebla) 45%, var(--kb-noche)); }
 .glyph.file { width: 32px; border-radius: 3px 10px 3px 3px; }
 .item.sel .glyph.dir { border-color: var(--accent); }
 .files-preview { max-height: 40%; overflow: auto; border-top: 1px solid var(--line); padding: 10px 14px; }
@@ -149,3 +149,5 @@
 .keys dd { margin: 0; color: var(--muted); }
 kbd { font: 400 12px var(--font-mono); padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface-2); }
 #shortcuts:focus { outline: none; }
+/* About: the kagebit horizontal logo, 120 px (minimum 96) */
+.about .about-logo { width: 120px; }

@@ -12,12 +12,12 @@
 .boot-eyes { transform-box: fill-box; transform-origin: center; animation: boot-eyes 2.4s both; }
 .boot-shadow { position: absolute; left: 50%; top: calc(38.9vh + var(--k) * 0.69); width: calc(var(--k) * 0.37); height: 12px; translate: -50% 0; border-radius: 50%; background: rgb(11 11 16 / 0.55); opacity: 0; animation: boot-shadow 2.4s both; }
 .boot-title { position: absolute; left: 0; right: 0; top: calc(38.9vh + var(--k) * 0.8); text-align: center; animation: boot-title 2.4s both; }
-.boot-title h1 { font: 600 52px/1.1 var(--font-ui); letter-spacing: -0.03em; }
-.boot-title p { margin-top: 8px; font-size: 17px; }
+.boot-title h1 { font: 600 3.0625rem/1.1 var(--font-ui); letter-spacing: -0.03em; }
+.boot-title p { margin-top: 8px; font-size: 1rem; }
 /* the kagebit horizontal logo under the name: 120 px (minimum 96), one bit of the seal clear above it */
 .boot-title .boot-logo { width: 120px; margin: 20px auto 0; }
-.boot-skip { position: absolute; right: 36px; bottom: 34px; display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 12px; border: 1px solid var(--accent-line); border-radius: 999px; background: var(--ink); font-size: 15px; cursor: pointer; }
-.boot-skip small { font-size: 14px; color: var(--kb-niebla); }
+.boot-skip { position: absolute; right: 36px; bottom: 34px; display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 12px; border: 1px solid var(--accent-line); border-radius: 999px; background: var(--ink); font-size: 1rem; cursor: pointer; }
+.boot-skip small { font-size: 0.8125rem; color: var(--kb-niebla); }
 .boot-skip svg { width: 24px; height: 24px; fill: none; stroke-width: 2.5; rotate: -90deg; }
 .boot-skip .t { stroke: var(--line); }
 .boot-skip .v { stroke: var(--accent); stroke-dasharray: 100 100; animation: boot-ring 2.4s linear both; }

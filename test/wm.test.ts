@@ -17,6 +17,13 @@ describe('open', () => {
     expect(s.focused).toBe(id);
     expect(s.windows[id]).toMatchObject({ app: 'notes', title: 'Notes', w: 720, h: 480, state: 'normal' });
   });
+  it('opens whole on a narrow screen, so the controls on its right edge stay in reach', () => {
+    for (const vp of [{ w: 375, h: 812 }, { w: 800, h: 600 }]) {
+      const s = run([open(), open(), open(), open()], initialState(vp));
+      for (const w of Object.values(s.windows)) { expect(w.x).toBeGreaterThanOrEqual(0); expect(w.x + w.w).toBeLessThanOrEqual(vp.w); }
+    }
+    expect(run([open()]).windows[top(run([open()]))].x).toBe(120); // on a desktop the cascade starts where it did
+  });
   it('cascades new windows by 32 px and keeps them on screen', () => {
     const s = run([open(), open(), open()]);
     const [a, b, c] = s.order.map((id) => s.windows[id]);

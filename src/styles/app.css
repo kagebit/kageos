@@ -33,18 +33,28 @@ svg.ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-wi
 .win { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-win); box-shadow: var(--shadow-win); transform-origin: 50% 100%; }
 .win.focused { border-color: var(--accent-line); }
 .win.maximized, .win.snapped { border-radius: 0; }
-.titlebar { position: relative; height: 36px; flex: none; display: flex; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--line); touch-action: none; }
-.controls { display: flex; gap: 8px; align-items: center; z-index: 1; }
+.titlebar { position: relative; height: 36px; flex: none; display: flex; align-items: center; padding: 0 4px 0 12px; border-bottom: 1px solid var(--line); touch-action: none; }
+.controls { display: flex; gap: 2px; align-items: center; margin-left: auto; z-index: 1; }
 .title { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 500; color: var(--muted); pointer-events: none; }
 .focused .title { color: var(--text); }
-/* window controls (decided in the direction): three shapes, glyph always visible */
-.ctl { display: inline-grid; place-items: center; height: 14px; font: 700 11px/1 var(--font-ui); color: var(--ink); }
-.ctl.close { width: 14px; border-radius: 50%; background: var(--scarf); }
-.ctl.min { width: 22px; border-radius: 7px; background: var(--warn); }
-.ctl.max { width: 14px; border-radius: 4px; background: var(--safe); }
-.win:not(.focused) .ctl { background: var(--ctl-off); color: var(--muted); }
-.ctl::before { content: ""; position: absolute; inset: -6px; } /* a 26 px hit area around 14 px dots */
-.ctl { position: relative; }
+/* window controls (decided 2026-12-12, brand B · Sello): monochrome line icons on the right, minimize · maximize ·
+   close, in the text colour. Close turns «sello luz» only under the pointer or the keyboard focus, with its icon and
+   its accessible name («Close …»): danger never by colour alone. 32×28 with a mouse, 44×44 on touch and phones. */
+.ctl { position: relative; display: inline-grid; place-items: center; width: 32px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; transition: background-color 120ms, color 120ms; }
+.ctl svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.focused .ctl { color: var(--text); }
+.ctl:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+.ctl.close:focus-visible { background: var(--scarf); color: var(--ink); outline-color: var(--text); }
+@media (hover: hover) {
+  .ctl:hover { background: var(--accent-wash); color: var(--text); }
+  .ctl.close:hover { background: var(--scarf); color: var(--ink); }
+}
+.ctl:active { scale: 0.94; }
+@media (pointer: coarse), (max-width: 767px) {
+  .titlebar { height: 44px; padding-right: 0; }
+  .controls { gap: 0; }
+  .ctl { width: 44px; height: 44px; border-radius: 0; }
+}
 .win-body { flex: 1; min-height: 0; overflow: auto; }
 
 /* resize handles: 6 px strips on the edges, 14 px squares on the corners */

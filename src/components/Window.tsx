@@ -121,12 +121,22 @@ export function WindowView({ win, z, focused, card, onSnapPreview }: { win: Win;
       >
         <div className="titlebar" onPointerDown={(e) => begin(e, 'move')} onPointerMove={track} onPointerUp={end} onPointerCancel={end}
           onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('button')) dispatch({ type: 'maximize', id: win.id }); }}>
-          <div className="controls">
-            <button className="ctl close" aria-label={`Close ${title}`} onClick={() => dispatch({ type: 'close', id: win.id })}>×</button>
-            <button className="ctl min" aria-label={`Minimize ${title}`} onClick={() => dispatch({ type: 'minimize', id: win.id })}>−</button>
-            <button className="ctl max" aria-label={win.state === 'maximized' ? `Restore ${title}` : `Maximize ${title}`} onClick={() => dispatch({ type: 'maximize', id: win.id })}>+</button>
-          </div>
           <span className="title">{win.title}</span>
+          {/* Monochrome icons on the right: minimize, maximize (restore), close. Each has its accessible name;
+              only close turns red, and only under the pointer or the keyboard (danger with icon and text). */}
+          <div className="controls">
+            <button className="ctl min" aria-label={`Minimize ${title}`} onClick={() => dispatch({ type: 'minimize', id: win.id })}>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5h9" /></svg>
+            </button>
+            <button className="ctl max" aria-label={win.state === 'maximized' ? `Restore ${title}` : `Maximize ${title}`} onClick={() => dispatch({ type: 'maximize', id: win.id })}>
+              <svg viewBox="0 0 16 16" aria-hidden="true">{win.state === 'maximized'
+                ? <><rect x="3.5" y="5.5" width="7" height="7" /><path d="M5.5 5.5v-2h7v7h-2" /></>
+                : <rect x="3.5" y="3.5" width="9" height="9" />}</svg>
+            </button>
+            <button className="ctl close" aria-label={`Close ${title}`} onClick={() => dispatch({ type: 'close', id: win.id })}>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+            </button>
+          </div>
         </div>
         <div className="win-body">
           {(() => { const View = Object.hasOwn(VIEWS, win.app) ? VIEWS[win.app] : null; return View ? <View /> : (

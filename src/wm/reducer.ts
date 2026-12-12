@@ -144,7 +144,11 @@ function open(s: State, app: string, title: string): State {
   const wa = workArea(s.vp);
   const k = s.order.length % 8;
   const id = `${app}-${s.seq + 1}`;
-  const rect = clampRect({ x: 120 + CASCADE * k, y: wa.y + 48 + CASCADE * k, w: Math.min(DEFAULT_W, wa.w), h: Math.min(DEFAULT_H, wa.h) }, s.vp);
+  const w = Math.min(DEFAULT_W, wa.w);
+  // A new window opens whole on screen when it fits: the controls sit on its right edge, and on a narrow screen the
+  // cascade would push them out of reach (dragging can still leave a window partly off screen, as before).
+  const x = Math.max(0, Math.min(120 + CASCADE * k, s.vp.w - w));
+  const rect = clampRect({ x, y: wa.y + 48 + CASCADE * k, w, h: Math.min(DEFAULT_H, wa.h) }, s.vp);
   const win: Win = { id, app, title, state: 'normal', ...rect };
   return raise({ ...withWin(s, win), seq: s.seq + 1 }, id);
 }

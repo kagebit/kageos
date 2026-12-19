@@ -363,7 +363,7 @@ export const COMMANDS: Record<string, Cmd> = {
   },
   ps: { help: 'the open windows (kageOS processes)', run: (_a, c) => ok(ps(c)) },
   top: {
-    help: 'a snapshot of windows, memory and disk (Activity Monitor is live)',
+    help: 'a snapshot of windows, memory and disk (System Monitor is live)',
     run: (_a, c) => ok([`kageOS ${VERSION} · up ${duration(c.sys?.uptimeMs ?? 0)} · ${c.sys?.windows.length ?? 0} windows · ${c.sys?.cores ?? '?'} CPU threads`, '', ...free(c), '', ...df(c), '', ...ps(c)]),
   },
   kill: {

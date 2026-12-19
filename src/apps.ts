@@ -8,7 +8,7 @@ export const APPS: AppInfo[] = [
   { id: 'guard', title: 'Kage Guard', icon: 'i-guard' },
   { id: 'city', title: 'Compose City', icon: 'i-city' },
   { id: 'browser', title: 'Browser', icon: 'i-browser' },
-  { id: 'monitor', title: 'Activity Monitor', icon: 'i-monitor' },
+  { id: 'monitor', title: 'System Monitor', icon: 'i-monitor' },
   { id: 'music', title: 'Music', icon: 'i-music', after: 'sep' },
   { id: 'settings', title: 'Settings', icon: 'i-settings' },
   { id: 'about', title: 'About', icon: 'i-about' },

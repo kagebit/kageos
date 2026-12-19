@@ -6,8 +6,8 @@ import { VERSION } from '../shell/commands';
 const SHORTCUTS: [string, string][] = [
   ['Ctrl+K or Ctrl+Space', 'search apps, files and actions'],
   ['Alt+O', 'Overview: every window at once'],
-  ['Alt+W or Ctrl/Cmd+W', 'close the window'],
-  ['Alt+M or Ctrl/Cmd+M', 'minimize'],
+  ['Alt+W or Ctrl+W', 'close the window'],
+  ['Alt+M or Ctrl+M', 'minimize'],
   ['Alt+` or Ctrl+Tab', 'next window'],
   ['Alt+← / Alt+→', 'left or right half'],
   ['Alt+↑ / Alt+↓', 'maximize / restore'],

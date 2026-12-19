@@ -1,4 +1,4 @@
-// v0.2: Notes, the menu bar, the context menu with the clipboard, pipes, Activity Monitor and the other apps.
+// v0.2: Notes, the menu bar, the context menu with the clipboard, pipes, System Monitor and the other apps.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -87,9 +87,9 @@ test('pipes, ps and kill in the Terminal', async ({ page }) => {
   await expect(win(page, 'Files')).toHaveCount(0);
 });
 
-test('Activity Monitor frame rate agrees with an independent count of the frames drawn', async ({ page }) => {
-  await dock(page, 'Activity Monitor').click();
-  const card = win(page, 'Activity Monitor').getByRole('region', { name: 'Frame rate' });
+test('System Monitor frame rate agrees with an independent count of the frames drawn', async ({ page }) => {
+  await dock(page, 'System Monitor').click();
+  const card = win(page, 'System Monitor').getByRole('region', { name: 'Frame rate' });
   await expect(card.locator('.mon-big')).toContainText(/^\d+ fps/, { timeout: 8000 });
   await page.waitForTimeout(1500);
   const real = await page.evaluate(() => new Promise<number>((done) => {
@@ -101,9 +101,9 @@ test('Activity Monitor frame rate agrees with an independent count of the frames
   expect(Math.abs(shown - real), `shown ${shown}, counted ${real.toFixed(1)}`).toBeLessThanOrEqual(Math.max(5, real * 0.15));
 });
 
-test('Activity Monitor shows live numbers and quits a window', async ({ page }) => {
-  await dock(page, 'Activity Monitor').click();
-  const m = win(page, 'Activity Monitor');
+test('System Monitor shows live numbers and quits a window', async ({ page }) => {
+  await dock(page, 'System Monitor').click();
+  const m = win(page, 'System Monitor');
   await expect(m.getByRole('region', { name: 'Frame rate' })).toContainText(/\d+ fps/);
   await expect(m.getByRole('region', { name: 'Disk' })).toContainText('KB');
   await m.getByRole('button', { name: /^Quit Files/ }).click();
@@ -114,7 +114,7 @@ test('the desktop menu, and every app opens without serious accessibility proble
   await page.mouse.click(1300, 400, { button: 'right' });
   await expect(page.getByRole('menu', { name: 'Context menu' }).getByRole('menuitem', { name: 'Settings' })).toBeVisible();
   await page.keyboard.press('Escape');
-  for (const app of ['Notes', 'Kage Guard', 'Compose City', 'Browser', 'Activity Monitor', 'Music', 'Settings']) {
+  for (const app of ['Notes', 'Kage Guard', 'Compose City', 'Browser', 'System Monitor', 'Music', 'Settings']) {
     await dock(page, app).click();
     await expect(win(page, app)).toBeVisible();
     await expect(win(page, app).locator('.placeholder')).toHaveCount(0);
@@ -148,7 +148,7 @@ test('Settings resets the disk only after a confirmation', async ({ page }) => {
 test('CSP unchanged with every v0.2 app open: a fetch from the page is blocked, nothing leaves', async ({ page, baseURL }) => {
   const requests: string[] = [];
   page.on('request', (r) => requests.push(`${r.resourceType()} ${r.url()}`));
-  for (const app of ['Notes', 'Kage Guard', 'Compose City', 'Browser', 'Activity Monitor', 'Settings', 'Music']) await dock(page, app).click();
+  for (const app of ['Notes', 'Kage Guard', 'Compose City', 'Browser', 'System Monitor', 'Settings', 'Music']) await dock(page, app).click();
   await win(page, 'Music').getByRole('button', { name: 'Play' }).click(); // Music is on top
   await sh(page, 'cat README.md | grep kage | copy');
   const meta = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');

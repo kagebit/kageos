@@ -21,7 +21,7 @@ function Bar({ value, max }: { value: number; max: number }) {
   return <span className="bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (value / max) * 100)}%` }} /></span>;
 }
 
-/** Activity Monitor: what this page uses, measured live. Browsers do not report CPU load; frame rate and
+/** System Monitor: what this page uses, measured live. Browsers do not report CPU load; frame rate and
  *  frame time are the honest stand-in for "is the machine keeping up". */
 export function Monitor() {
   const fs = useVfs((s) => s.fs);

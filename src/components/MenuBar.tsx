@@ -70,7 +70,7 @@ function items(menu: Menu, s: State, say: (t: string) => void): MenuItem[] {
       ...(s.order.length ? [SEP] : []),
       ...s.order.map((w) => ({ label: `${s.windows[w].title}${s.windows[w].state === 'minimized' ? ' (minimized)' : ''}`, checked: w === id, action: () => dispatch({ type: 'focus', id: w }) })),
       SEP,
-      { label: 'Activity Monitor', action: () => launch('monitor') },
+      { label: 'System Monitor', action: () => launch('monitor') },
     ];
     case 'Help': return [
       { label: 'About kageOS', action: () => launch('about') },

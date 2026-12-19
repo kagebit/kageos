@@ -72,7 +72,7 @@ test('arrows and Tab move, Enter opens a file in Notes, Ctrl+Enter shows it in F
 test('an app by name; ">" is only actions; Backspace leaves them', async ({ page }) => {
   await open(page, 'monit');
   await page.keyboard.press('Enter');
-  await expect(win(page, 'Activity Monitor')).toBeVisible();
+  await expect(win(page, 'System Monitor')).toBeVisible();
   await open(page);
   await page.keyboard.type('> new term');
   await expect(panel(page)).toContainText('leave actions');

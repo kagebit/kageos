@@ -87,7 +87,7 @@ export function Desktop() {
       { label: 'New note', action: () => newNote() },
       { label: 'Files', action: () => launch('files', 'Files') },
       SEP,
-      { label: 'Activity Monitor', action: () => launch('monitor', 'Activity Monitor') },
+      { label: 'System Monitor', action: () => launch('monitor', 'System Monitor') },
       { label: 'Settings', action: () => launch('settings', 'Settings') },
       { label: 'About kageOS', action: () => launch('about', 'About') },
     ]);

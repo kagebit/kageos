@@ -86,7 +86,7 @@
 .notes-text:focus-visible { box-shadow: inset 2px 0 0 var(--accent); }
 .notes-empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--muted); }
 
-/* ---------- Activity Monitor ---------- */
+/* ---------- System Monitor ---------- */
 .monitor { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
 .mon-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
 .mon-card { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }

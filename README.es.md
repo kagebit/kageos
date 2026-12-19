@@ -35,7 +35,7 @@ Copiar y pegar: Ctrl+Shift+C, Ctrl+Shift+V o Ctrl+V. El navegador pide permiso u
 Muestra lo que la página usa de verdad: fotogramas, memoria JavaScript (solo Chromium), disco de kageOS, cuota del navegador y ventanas abiertas. Los navegadores no informan de la CPU, así que no se muestra.
 
 ## Gestor de ventanas
-Arrastra por la barra de título, redimensiona desde bordes y esquinas, suelta en los lados para media pantalla o arriba para maximizar. Atajos: Ctrl+K o Ctrl+Espacio buscar, Alt+O Vista general, Ctrl/Cmd+W cerrar, Ctrl/Cmd+M minimizar, Ctrl+Tab siguiente; en el navegador usa Alt+W, Alt+M, Alt+`, Alt+flechas.
+Arrastra por la barra de título, redimensiona desde bordes y esquinas, suelta en los lados para media pantalla o arriba para maximizar. Atajos: Ctrl+K o Ctrl+Espacio buscar, Alt+O Vista general, Ctrl+W cerrar, Ctrl+M minimizar, Ctrl+Tab siguiente; en el navegador usa Alt+W, Alt+M, Alt+`, Alt+flechas.
 
 ## Medir FPS
 `npm run fps` mide la build en tres escenarios: el arranque (primera visita), arrastrar una ventana y abrir y cerrar la Vista general con ocho ventanas. Solo cuenta una pasada con ventana visible y gráficos reales. En Windows con el repositorio en WSL:

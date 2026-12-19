@@ -117,7 +117,7 @@ try {
   }
 
   if (!only || only === 'overview') {
-    for (const app of ['Notes', 'Kage Guard', 'Compose City', 'Browser', 'Activity Monitor', 'Music']) {
+    for (const app of ['Notes', 'Kage Guard', 'Compose City', 'Browser', 'System Monitor', 'Music']) {
       await page.getByRole('navigation', { name: 'Dock' }).getByRole('button', { name: new RegExp(`^${app}`) }).click();
     }
     await page.waitForTimeout(800);

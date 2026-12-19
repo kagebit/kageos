@@ -6,7 +6,7 @@ A desktop that lives in your browser: the home of every kagebit project. Inspire
 operating systems, with its own identity (Kage, the kagebit guardian, lives in the menu bar).
 
 **Status:** v0.2.0, no public deployment. Every app in the Dock works: Terminal, Files, Notes, Kage Guard,
-Compose City, Browser, Activity Monitor, Music, Settings and About. The menu bar menus, a right-click menu
+Compose City, Browser, System Monitor, Music, Settings and About. The menu bar menus, a right-click menu
 and copy and paste with your computer's clipboard work too. Look: "Consola nocturna" (`design/mockups/a-consola.html`).
 
 ## Run it
@@ -51,7 +51,7 @@ shell-dojo in a new tab; its address is `VITE_SHELL_DOJO_URL` at build time (def
 Copy and paste: select text and press Ctrl+Shift+C (or use the right-click menu), Ctrl+Shift+V or Ctrl+V to
 paste. The browser asks once before kageOS may read your clipboard; it only works over https or localhost.
 
-## Activity Monitor
+## System Monitor
 What the page really uses: frame rate (and stutters over 50 ms), the JavaScript heap (Chromium only), the
 kageOS disk and the browser's storage quota, and the open windows (Quit closes one). Browsers do not report
 CPU load, so it is not shown.
@@ -61,7 +61,7 @@ Drag a window by its title bar, resize it from any edge or corner, drop it on th
 to fill that half, or on the top edge to maximize. Double-click the title bar to maximize or restore.
 The Dock opens an app, or brings its window back if it is already open.
 
-Shortcuts: Ctrl+K or Ctrl+Space search, Alt+O Overview, Ctrl/Cmd+W close, Ctrl/Cmd+M minimize, Ctrl+Tab next window. A browser tab keeps Ctrl+W and
+Shortcuts: Ctrl+K or Ctrl+Space search, Alt+O Overview, Ctrl+W close, Ctrl+M minimize, Ctrl+Tab next window. A browser tab keeps Ctrl+W and
 Ctrl+Tab for itself, so the same work with Alt: Alt+W, Alt+M, Alt+` next, Alt+←/→ halves, Alt+↑ maximize,
 Alt+↓ restore.
 

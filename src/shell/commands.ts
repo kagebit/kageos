@@ -22,7 +22,7 @@ export interface Result { out: string[]; err?: boolean; cwd?: string; clear?: bo
 
 type Cmd = { help: string; run: (args: string[], ctx: Ctx, input?: string[]) => Result };
 
-export const VERSION = '0.2';
+export const VERSION = '1.0';
 const ok = (out: string[] = []): Result => ({ out });
 const fail = (msg: string): Result => ({ out: [msg], err: true });
 const flags = (args: string[]) => ({ set: new Set(args.filter((a) => /^-[a-zA-Z]+$/.test(a)).flatMap((a) => [...a.slice(1)])), rest: args.filter((a) => !/^-[a-zA-Z]+$/.test(a)) });

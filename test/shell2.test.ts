@@ -112,7 +112,7 @@ describe('system and UI requests', () => {
     expect(sh(c, 'man grep').out[0]).toMatch(/^grep: /);
     expect(sh(c, 'which nope').err).toBe(true);
     expect(sh(c, 'whoami').out).toEqual(['you']);
-    expect(sh(c, 'uname -a').out[0]).toContain('kageOS kageos 0.2');
+    expect(sh(c, 'uname -a').out[0]).toContain('kageOS kageos 1.0');
     expect(sh(c, 'date').out[0]).toContain('2026');
   });
 });

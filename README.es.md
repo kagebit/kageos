@@ -4,7 +4,7 @@
 
 Un escritorio que vive en tu navegador: la casa de todos los proyectos de kagebit. Inspirado en los sistemas de escritorio clásicos, con identidad propia (Kage, el guardián de kagebit, vive en la barra de menús).
 
-**Estado:** v0.2.0, sin despliegue público. Aspecto: «Consola nocturna» (`design/mockups/a-consola.html`).
+**Estado:** v1.0.0 (aún sin etiqueta), sin despliegue público. Aspecto: «Consola nocturna» (`design/mockups/a-consola.html`).
 
 ## Ejecutarlo
 ```

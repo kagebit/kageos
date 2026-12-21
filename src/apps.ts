@@ -1,4 +1,4 @@
-// The apps of the Dock. Their content arrives in later steps (Terminal and Files in tramo 3).
+// The apps of the Dock.
 export interface AppInfo { id: string; title: string; icon: string; after?: 'sep' }
 
 export const APPS: AppInfo[] = [

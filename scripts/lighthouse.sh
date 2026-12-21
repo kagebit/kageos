@@ -10,7 +10,7 @@ export CHROME_PATH=${CHROME_PATH:-/usr/bin/chromium} TMPDIR=/tmp
 PORT=4404
 profile=$(mktemp -d /tmp/lh-kageos.XXXXXX)
 out=$(mktemp -d /tmp/lh-kageos-out.XXXXXX)
-npx vite preview --host 127.0.0.1 --port $PORT --strictPort > /dev/null 2>&1 &
+node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port $PORT --strictPort > /dev/null 2>&1 &
 server=$!
 trap 'kill "$server" 2> /dev/null || true; rm -rf "$profile"' EXIT
 sleep 3

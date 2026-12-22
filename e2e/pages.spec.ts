@@ -24,13 +24,17 @@ test.describe('phone', () => {
   });
 });
 
-test('policy pages: both languages, draft notice, no serious accessibility violations, no CSP errors', async ({ page }) => {
+test('policy pages: both languages, privacy contact & hosting, no serious accessibility violations, no CSP errors', async ({ page }) => {
   const csp: string[] = [];
   page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) csp.push(m.text()); });
   for (const path of PATHS) {
     await page.goto(path);
     await expect(page.locator('h1'), path).toBeVisible();
-    await expect(page.getByRole('note'), path).toContainText(path.startsWith('/es/') ? 'Borrador' : 'Draft');
+    await expect(page.locator('.kit-draft'), path).toHaveCount(0);
+    if (path.includes('privac')) {
+      await expect(page.locator('main'), path).toContainText('privacy@kagebit.qzz.io');
+      await expect(page.locator('main'), path).toContainText('Cloudflare Pages');
+    }
     expect(await page.evaluate(() => document.documentElement.lang), path).toBe(path.startsWith('/es/') ? 'es' : 'en');
     expect(await serious(page), path).toEqual([]);
   }

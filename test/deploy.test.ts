@@ -39,4 +39,23 @@ describe('edge functions', () => {
     expect(headers).toContain('X-Robots-Tag: noai, noimageai, noarchive');
     expect(headers).toMatch(/\/assets\/\*\r?\n\s+! Cache-Control\r?\n\s+Cache-Control: public, max-age=31536000, immutable/);
   });
+  test('cloudflare pages middleware mirrors edge filtering and decoy trap', async () => {
+    const { onRequest } = await import('../functions/_middleware.js');
+    const call = (path: string, ua: string | null) => {
+      const headers: Record<string, string> = ua === null ? {} : { 'user-agent': ua };
+      return onRequest({
+        request: new Request(`https://os.kagebit.qzz.io${path}`, { headers }),
+        next: async () => new Response('ok', { status: 200 }),
+      });
+    };
+    expect((await call('/', browser)).status).toBe(200);
+    expect((await call('/robots.txt', 'CCBot/2.0')).status).toBe(200);
+    expect((await call('/', null)).status).toBe(403);
+    expect((await call('/', 'GPTBot/1.2')).status).toBe(403);
+    expect((await call('/', 'curl/8.14.1')).status).toBe(403);
+    expect((await call('/social.png', 'curl/8.14.1')).status).toBe(200);
+    const trap = await call('/internal-data-map', browser);
+    expect(trap.status).toBe(200);
+    expect((await trap.json()).data.nodes).toHaveLength(8);
+  });
 });

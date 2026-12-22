@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import obfuscate from './scripts/obfuscate';
 
 /** The production Content Security Policy. kageOS makes no network requests of its own: connect-src 'none'.
  *  Only in the build: the dev server needs an inline script and a websocket for hot reload. */
@@ -24,8 +25,16 @@ const csp = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [react(), csp()],
-  // No data: URLs: small font files would otherwise be inlined, and the CSP only allows 'self'.
-  build: { assetsInlineLimit: 0 },
+  plugins: [react(), csp(), obfuscate()],
+  // No data: URLs (CSP allows 'self' only); split third-party code into vendor so obfuscate leaves it alone; no source maps.
+  build: {
+    assetsInlineLimit: 0,
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: (id) => (id.includes('node_modules') ? 'vendor' : undefined),
+      },
+    },
+  },
   test: { include: ['test/**/*.test.{ts,tsx}'], environment: 'node' },
 });

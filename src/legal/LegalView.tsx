@@ -1,6 +1,6 @@
 // A policy page: the kit's LegalPage.astro body (same classes), in React, with the site footer.
 import { useEffect } from 'react';
-import { DRAFT, LEGAL_PAGES, legalPath, otherLang, type Lang, type LegalPage } from '../kit/legal';
+import { LEGAL_PAGES, legalPath, otherLang, type Lang, type LegalPage } from '../kit/legal';
 import { Logo } from '../components/Logo';
 import { SiteFooter } from '../components/SiteFooter';
 import { PAGES } from './pages';
@@ -26,7 +26,6 @@ export function LegalView({ lang, page }: { lang: Lang; page: LegalPage }) {
         <article className="kit-legal">
           <p className="kit-alt"><a href={altHref} lang={alt} hrefLang={alt}>{alt === 'es' ? 'Leer en español' : 'Read in English'}</a></p>
           <h1>{def.title}</h1>
-          <p className="kit-draft" role="note">{DRAFT[lang]}</p>
           {def.body}
         </article>
       </main>

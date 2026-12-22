@@ -1,4 +1,4 @@
-// kageOS's policy pages, EN/ES. Drafts, not legal advice (the kit's DRAFT notice is shown on each).
+// kageOS's policy pages, EN/ES.
 import type { ReactNode } from 'react';
 import { legalPath, type Lang, type LegalPage } from '../kit/legal';
 
@@ -10,7 +10,7 @@ export const PAGES: Record<Lang, Record<LegalPage, PageDef>> = {
     privacy: {
       title: 'Privacy',
       body: (<>
-        <p>Contact details for the person or organisation responsible will be added before publication.</p>
+        <p><strong>Controller &amp; privacy contact:</strong> kagebit · <C>privacy@kagebit.qzz.io</C> (for security reports, use GitHub Security Advisories).</p>
         <h2>Everything stays in your browser</h2>
         <p>kageOS runs entirely in this browser. The files you create, import or edit are kept in this browser's IndexedDB (database <C>kageos</C>), and the window layout and a mark that you have already seen the startup animation in <C>localStorage</C> (keys <C>kageos:layout</C> and <C>kageos:boot</C>). Nothing is sent to a server: kageOS makes <strong>no network requests</strong>, and its security policy forbids them (<C>connect-src 'none'</C>).</p>
         <h2>Files from your computer</h2>
@@ -20,7 +20,7 @@ export const PAGES: Record<Lang, Record<LegalPage, PageDef>> = {
         <h2>What the site does not do</h2>
         <p>No cookies, no accounts, no analytics, no tracking, no third-party scripts. The fonts are served by the site itself.</p>
         <h2>Hosting</h2>
-        <p><strong>Hosting is not decided yet.</strong> Whoever hosts the site may keep standard access logs (for example IP address, requested files and browser). This section will be completed when the host is chosen.</p>
+        <p>This static site is hosted on <strong>Cloudflare Pages</strong> (Cloudflare, Inc.). Cloudflare processes standard connection metadata (IP address, requested files, user agent and TLS metadata) to deliver the site, mitigate DDoS/automated scraping and apply edge security headers under Cloudflare's privacy policy. A small Cloudflare Pages Function also refuses known AI crawlers and scraping tools without keeping any personal record of you.</p>
         <p>See also <a href={legalPath('en', 'cookies')}>Cookies and storage</a>.</p>
       </>),
     },
@@ -69,7 +69,7 @@ export const PAGES: Record<Lang, Record<LegalPage, PageDef>> = {
     privacy: {
       title: 'Privacidad',
       body: (<>
-        <p>Los datos de contacto de la persona u organización responsable se añadirán antes de publicar.</p>
+        <p><strong>Responsable y contacto de privacidad:</strong> kagebit · <C>privacy@kagebit.qzz.io</C> (para avisos de seguridad, usa GitHub Security Advisories).</p>
         <h2>Todo se queda en tu navegador</h2>
         <p>kageOS funciona entero en este navegador. Los archivos que creas, importas o editas se guardan en el IndexedDB de este navegador (base de datos <C>kageos</C>), y la disposición de las ventanas y una marca de que ya viste la animación de arranque en <C>localStorage</C> (claves <C>kageos:layout</C> y <C>kageos:boot</C>). No se envía nada a ningún servidor: kageOS <strong>no hace peticiones de red</strong>, y su política de seguridad las prohíbe (<C>connect-src 'none'</C>).</p>
         <h2>Archivos de tu ordenador</h2>
@@ -79,7 +79,7 @@ export const PAGES: Record<Lang, Record<LegalPage, PageDef>> = {
         <h2>Lo que el sitio no hace</h2>
         <p>Sin cookies, sin cuentas, sin analítica, sin rastreo y sin scripts de terceros. Las fuentes las sirve el propio sitio.</p>
         <h2>Alojamiento</h2>
-        <p><strong>El alojamiento aún no está decidido.</strong> Quien aloje el sitio puede guardar registros de acceso normales (por ejemplo, IP, archivos pedidos y navegador). Esta sección se completará al elegirlo.</p>
+        <p>Esta web estática se aloja en <strong>Cloudflare Pages</strong> (Cloudflare, Inc.). Cloudflare trata metadatos técnicos habituales de conexión (dirección IP, archivos pedidos, agente de usuario y datos TLS) para servir la web, mitigar ataques DDoS/rastreadores y aplicar cabeceras de seguridad según su propia política de privacidad. Una pequeña Cloudflare Pages Function rechaza además rastreadores de IA conocidos y herramientas de copiado sin guardar ningún registro personal.</p>
         <p>Ver también <a href={legalPath('es', 'cookies')}>Cookies y almacenamiento</a>.</p>
       </>),
     },

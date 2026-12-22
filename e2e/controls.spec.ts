@@ -1,5 +1,5 @@
-// Window controls (brand B · Sello, 2026-12-12): monochrome icons on the right, minimize · maximize · close; close
-// turns red only under the pointer or the keyboard, never by colour alone; 44 px targets on phones; shortcuts unchanged.
+// macOS-style traffic-light window controls on the left: close (red) · minimize (amber) · maximize (green).
+// Glyphs reveal on hover/focus (always visible on touch); 44 px targets on phones; shortcuts unchanged.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -7,28 +7,31 @@ const term = (page: Page) => page.locator('section[aria-label="Terminal"]');
 const prompt = (page: Page) => term(page).getByRole('textbox', { name: 'Command' });
 const RED = 'rgb(255, 59, 92)';
 
-test('on the right, in the order minimize, maximize, close, monochrome until asked', async ({ page }) => {
+test('on the left, in macOS order close · minimize · maximize, with traffic-light dots and hover glyphs', async ({ page }) => {
   await page.goto('/');
   await expect(prompt(page)).toBeFocused();
   const bar = await term(page).locator('.titlebar').boundingBox();
-  const names = ['Minimize Terminal', 'Maximize Terminal', 'Close Terminal'];
+  const names = ['Close Terminal', 'Minimize Terminal', 'Maximize Terminal'];
   const boxes = [];
   for (const name of names) boxes.push((await term(page).getByRole('button', { name, exact: true }).boundingBox())!);
   expect(boxes[0].x).toBeLessThan(boxes[1].x);
   expect(boxes[1].x).toBeLessThan(boxes[2].x);
-  expect(boxes[0].x).toBeGreaterThan(bar!.x + bar!.width / 2); // all three on the right half
-  expect(bar!.x + bar!.width - (boxes[2].x + boxes[2].width)).toBeLessThan(12);
-  // idle: no fill, the text colour; never red, amber or green
-  const look = (name: string) => term(page).getByRole('button', { name, exact: true }).evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]);
-  for (const name of names) {
-    const [bg, fg] = await look(name);
-    expect(bg, name).toBe('rgba(0, 0, 0, 0)');
-    expect(fg, name).not.toBe(RED);
-  }
-  // close, hovered: red, with its icon and its name
+  expect(boxes[2].x + boxes[2].width).toBeLessThan(bar!.x + bar!.width / 2); // all three on the left half
+  expect(boxes[0].x - bar!.x).toBeLessThan(18);
+  // focused: three distinct coloured circular dots (red, amber, green)
+  const dotBg = (name: string) => term(page).getByRole('button', { name, exact: true }).locator('.ctl-dot').evaluate((e) => getComputedStyle(e).backgroundColor);
+  const closeBg = await dotBg('Close Terminal');
+  const minBg = await dotBg('Minimize Terminal');
+  const maxBg = await dotBg('Maximize Terminal');
+  expect(closeBg).toBe(RED);
+  expect(new Set([closeBg, minBg, maxBg]).size).toBe(3);
+  // hovering the traffic-light group reveals all three SVG glyphs
   await term(page).getByRole('button', { name: 'Close Terminal' }).hover();
-  await expect.poll(async () => (await look('Close Terminal'))[0]).toBe(RED);
-  await expect(term(page).getByRole('button', { name: 'Close Terminal' }).locator('svg')).toHaveCount(1);
+  for (const name of names) {
+    const svg = term(page).getByRole('button', { name, exact: true }).locator('svg');
+    await expect(svg).toHaveCount(1);
+    await expect.poll(() => svg.evaluate((e) => Number(getComputedStyle(e).opacity))).toBe(1);
+  }
 });
 
 test('keyboard: Tab reaches the controls with a visible focus ring; the shortcuts still work', async ({ page }) => {
@@ -36,10 +39,10 @@ test('keyboard: Tab reaches the controls with a visible focus ring; the shortcut
   await expect(prompt(page)).toBeFocused();
   const close = term(page).getByRole('button', { name: 'Close Terminal' });
   await close.focus();
-  await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab'); // focus-visible comes from the keyboard
+  await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab'); // focus-visible from keyboard
   await expect(close).toBeFocused();
-  // polled: the background eases in over 120 ms
-  await expect.poll(() => close.evaluate((e) => [getComputedStyle(e).outlineStyle, getComputedStyle(e).outlineWidth, getComputedStyle(e).backgroundColor])).toEqual(['solid', '2px', RED]);
+  await expect.poll(() => close.evaluate((e) => [getComputedStyle(e).outlineStyle, getComputedStyle(e).outlineWidth])).toEqual(['solid', '2px']);
+  await expect.poll(() => close.locator('svg').evaluate((e) => Number(getComputedStyle(e).opacity))).toBe(1);
   expect((await new AxeBuilder({ page }).include('section[aria-label="Terminal"] .titlebar').analyze()).violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
   await prompt(page).focus();
   await page.keyboard.press('Alt+m'); // minimize
@@ -63,12 +66,10 @@ test.describe('phone', () => {
     await page.goto('/?lang=es');
     await page.getByRole('button', { name: 'Entrar igualmente' }).click();
     await expect(term(page)).toBeVisible();
-    // the CSS size, before any open animation (scale) of the window: getBoundingClientRect includes it
     const sizes = await page.locator('.win .ctl').evaluateAll((bs) => bs.map((b) => [(b as HTMLElement).offsetWidth, (b as HTMLElement).offsetHeight]));
     expect(sizes.length).toBeGreaterThan(0);
     for (const [w, h] of sizes) { expect(w).toBeGreaterThanOrEqual(44); expect(h).toBeGreaterThanOrEqual(44); }
-    // a new window opens whole on the screen, so its controls on the right are within reach
-    await expect.poll(async () => { const b = (await term(page).getByRole('button', { name: 'Cerrar Terminal' }).or(term(page).getByRole('button', { name: 'Close Terminal' })).boundingBox())!; return b.x + b.width; }).toBeLessThanOrEqual(375);
+    await expect.poll(async () => { const b = (await term(page).getByRole('button', { name: 'Close Terminal' }).boundingBox())!; return b.x; }).toBeGreaterThanOrEqual(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
 });

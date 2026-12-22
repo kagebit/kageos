@@ -121,22 +121,28 @@ export function WindowView({ win, z, focused, card, onSnapPreview }: { win: Win;
       >
         <div className="titlebar" onPointerDown={(e) => begin(e, 'move')} onPointerMove={track} onPointerUp={end} onPointerCancel={end}
           onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('button')) dispatch({ type: 'maximize', id: win.id }); }}>
-          <span className="title">{win.title}</span>
-          {/* Monochrome icons on the right: minimize, maximize (restore), close. Each has its accessible name;
-              only close turns red, and only under the pointer or the keyboard (danger with icon and text). */}
+          {/* macOS traffic-light controls on the left: close (red), minimize (amber), maximize/restore (green).
+              Symbols reveal on hover/focus (always visible on touch); accessible names and shortcuts unchanged. */}
           <div className="controls">
+            <button className="ctl close" aria-label={`Close ${title}`} onClick={() => dispatch({ type: 'close', id: win.id })}>
+              <span className="ctl-dot">
+                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3L3 9" /></svg>
+              </span>
+            </button>
             <button className="ctl min" aria-label={`Minimize ${title}`} onClick={() => dispatch({ type: 'minimize', id: win.id })}>
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5h9" /></svg>
+              <span className="ctl-dot">
+                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6h7" /></svg>
+              </span>
             </button>
             <button className="ctl max" aria-label={win.state === 'maximized' ? `Restore ${title}` : `Maximize ${title}`} onClick={() => dispatch({ type: 'maximize', id: win.id })}>
-              <svg viewBox="0 0 16 16" aria-hidden="true">{win.state === 'maximized'
-                ? <><rect x="3.5" y="5.5" width="7" height="7" /><path d="M5.5 5.5v-2h7v7h-2" /></>
-                : <rect x="3.5" y="3.5" width="9" height="9" />}</svg>
-            </button>
-            <button className="ctl close" aria-label={`Close ${title}`} onClick={() => dispatch({ type: 'close', id: win.id })}>
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+              <span className="ctl-dot">
+                <svg viewBox="0 0 12 12" aria-hidden="true">{win.state === 'maximized'
+                  ? <path d="M2.5 9.5L5.5 6.5M5.5 6.5H3.2M5.5 6.5V8.8M9.5 2.5L6.5 5.5M6.5 5.5H8.8M6.5 5.5V3.2" />
+                  : <path d="M3 9L9 3M5.8 3H9V6.2M6.2 9H3V5.8" />}</svg>
+              </span>
             </button>
           </div>
+          <span className="title">{win.title}</span>
         </div>
         <div className="win-body">
           {(() => { const View = Object.hasOwn(VIEWS, win.app) ? VIEWS[win.app] : null; return View ? <View /> : (

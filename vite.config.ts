@@ -24,8 +24,21 @@ const csp = (): Plugin => ({
   transformIndexHtml: (html) => html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="${CSP}">`),
 });
 
+const siteMeta = (): Plugin => ({
+  name: 'kageos-site-meta',
+  apply: 'build',
+  transformIndexHtml: (html) => {
+    const site = process.env.SITE_URL;
+    if (!site) return html;
+    const canonical = new URL('/', site).href;
+    const social = new URL('/social.png', site).href;
+    return html
+      .replace('<meta property="og:image" content="/social.png">', `<meta property="og:image" content="${social}">\n  <link rel="canonical" href="${canonical}">`);
+  },
+});
+
 export default defineConfig({
-  plugins: [react(), csp(), obfuscate()],
+  plugins: [react(), csp(), siteMeta(), obfuscate()],
   // No data: URLs (CSP allows 'self' only); split third-party code into vendor so obfuscate leaves it alone; no source maps.
   build: {
     assetsInlineLimit: 0,

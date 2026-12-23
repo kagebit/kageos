@@ -8,6 +8,7 @@ const prompt = (page: Page) => term(page).getByRole('textbox', { name: 'Command'
 const RED = 'rgb(255, 59, 92)';
 
 test('on the left, in macOS order close · minimize · maximize, with traffic-light dots and hover glyphs', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // measure the window settled, not mid open animation
   await page.goto('/');
   await expect(prompt(page)).toBeFocused();
   const bar = await term(page).locator('.titlebar').boundingBox();

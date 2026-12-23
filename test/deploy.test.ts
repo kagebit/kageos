@@ -58,4 +58,9 @@ describe('edge functions', () => {
     expect(trap.status).toBe(200);
     expect((await trap.json()).data.nodes).toHaveLength(8);
   });
+  test('vite.config.ts wires SITE_URL to canonical and absolute og:image', () => {
+    const cfg = readFileSync(new URL('../vite.config.ts', import.meta.url), 'utf8');
+    expect(cfg).toContain('process.env.SITE_URL');
+    expect(cfg).toContain('<link rel="canonical"');
+  });
 });

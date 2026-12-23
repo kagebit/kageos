@@ -6,3 +6,5 @@ CLAUDE.md
 *.tsbuildinfo
 test-results/
 playwright-report/
+# Local Cloudflare emulation
+.wrangler/

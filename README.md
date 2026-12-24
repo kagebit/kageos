@@ -5,9 +5,15 @@
 A desktop that lives in your browser: the home of every kagebit project. Inspired by classic desktop
 operating systems, with its own identity (Kage, the kagebit guardian, lives in the menu bar).
 
+[![Video: the desktop opens in a browser tab, the terminal and the apps work, and dragging the moon moves every shadow](docs/media/demo-en.webp)](docs/media/demo-en.mp4)
+
+<sub>14 s. Click it to open the video with sound.</sub>
+
 **Status:** v1.0.0 (not tagged yet), no public deployment. Every app in the Dock works: Terminal, Files, Notes, Kage Guard,
 Compose City, Browser, System Monitor, Music, Settings and About. The menu bar menus, a right-click menu
 and copy and paste with your computer's clipboard work too. Look: "Consola nocturna" (`design/mockups/a-consola.html`).
+
+![kageOS desktop: Terminal and Notes open, the moon, the hills and Kage](docs/media/readme-hero.png)
 
 ## Run it
 ```

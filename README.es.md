@@ -4,7 +4,13 @@
 
 Un escritorio que vive en tu navegador: la casa de todos los proyectos de kagebit. Inspirado en los sistemas de escritorio clásicos, con identidad propia (Kage, el guardián de kagebit, vive en la barra de menús).
 
+[![Vídeo: el escritorio se abre en una pestaña, la terminal y las apps funcionan, y al arrastrar la luna se mueven todas las sombras](docs/media/demo-es.webp)](docs/media/demo-es.mp4)
+
+<sub>14 s. Haz clic para abrir el vídeo con sonido.</sub>
+
 **Estado:** v1.0.0 (aún sin etiqueta), sin despliegue público. Aspecto: «Consola nocturna» (`design/mockups/a-consola.html`).
+
+![Escritorio de kageOS: Terminal y Notes abiertas, la luna, las colinas y Kage](docs/media/readme-hero-es.png)
 
 ## Ejecutarlo
 ```

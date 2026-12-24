@@ -49,7 +49,7 @@
 .desktop.booting .moon-hint { visibility: hidden; }
 /* each window opens out of a bit */
 .desktop.booting .win-frame { animation: boot-unfold 2.4s both; }
-@keyframes boot-unfold { 0%, 74% { clip-path: inset(calc(50% - 12px)); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); } 100% { clip-path: inset(-72px); } }
+@keyframes boot-unfold { 0%, 74% { clip-path: inset(calc(50% - 12px) round 18px); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); } 100% { clip-path: inset(-72px round 18px); } }
 @keyframes boot-bar { 0%, 75% { opacity: 0; transform: translateY(-6px); } 100% { opacity: 1; transform: none; } }
 @keyframes boot-dock { 0%, 75% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
 

@@ -41,7 +41,7 @@ export function WindowView({ win, z, focused, card, onSnapPreview }: { win: Win;
   const shade = useRef<HTMLDivElement>(null);
   const light = (r: Rect) => {
     const m = useMoon.getState();
-    shade.current!.style.clipPath = cast(fall({ x: m.x * vp.w, y: m.y * vp.h }, r, focused));
+    shade.current!.style.clipPath = cast(fall({ x: m.x * vp.w, y: m.y * vp.h }, r, focused), win.state === 'normal' ? undefined : 0);
   };
   useLayoutEffect(() => {
     light(win);

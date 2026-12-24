@@ -7,7 +7,7 @@ const term = (page: Page) => page.locator('section[aria-label="Terminal"]');
 const prompt = (page: Page) => term(page).getByRole('textbox', { name: 'Command' });
 const RED = 'rgb(255, 59, 92)';
 
-test('on the left, in this order: close · minimize · maximize, coloured, square, with glyphs on hover', async ({ page }) => {
+test('on the left, in this order: close · minimize · maximize, coloured, round, with glyphs on hover', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); // measure the window settled, not mid open animation
   await page.goto('/');
   await expect(prompt(page)).toBeFocused();
@@ -19,7 +19,7 @@ test('on the left, in this order: close · minimize · maximize, coloured, squar
   expect(boxes[1].x).toBeLessThan(boxes[2].x);
   expect(boxes[2].x + boxes[2].width).toBeLessThan(bar!.x + bar!.width / 2); // all three on the left half
   expect(boxes[0].x - bar!.x).toBeLessThan(18);
-  // focused: three distinct coloured squares (red, amber, green)
+  // focused: three distinct coloured dots (red, amber, green)
   const dotBg = (name: string) => term(page).getByRole('button', { name, exact: true }).locator('.ctl-dot').evaluate((e) => getComputedStyle(e).backgroundColor);
   const closeBg = await dotBg('Close Terminal');
   const minBg = await dotBg('Minimize Terminal');

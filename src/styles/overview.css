@@ -7,10 +7,10 @@
 .ov-empty { position: absolute; left: 0; right: 0; top: 45vh; display: grid; justify-items: center; gap: 6px; pointer-events: none; }
 .ov-empty strong { font-size: 1.25rem; font-weight: 600; }
 .ov-empty span { color: var(--kb-niebla); }
-.ov-card { position: absolute; border-radius: 8px; cursor: pointer; }
+.ov-card { position: absolute; border-radius: 14px; cursor: pointer; }
 .ov-card[aria-current="true"], .ov-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
 .ov-card.min:not([aria-current="true"]):not(:focus-visible) { outline: 1px dashed var(--accent-line); outline-offset: 4px; }
-.ov-close { position: absolute; display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--accent); border-radius: 8px; background: var(--ink); font-size: 1rem; line-height: 1; cursor: pointer; }
+.ov-close { position: absolute; display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--accent); border-radius: 14px; background: var(--ink); font-size: 1rem; line-height: 1; cursor: pointer; }
 .ov-label { position: absolute; display: flex; align-items: center; justify-content: center; gap: 8px; overflow: hidden; white-space: nowrap; pointer-events: none; }
 .ov-label.beside { justify-content: flex-start; }
 .ov-label svg.ico { flex: none; width: 17px; height: 17px; color: var(--accent); }

@@ -19,15 +19,19 @@ export function fall(moon: Point, r: Box, front: boolean): Point {
   const len = clamp(d * 0.09, 18, REACH) * (front ? 1 : 0.55);
   return { x: Math.round((dx / d) * len), y: Math.round((dy / d) * len) };
 }
-/** The solid shape between a box and its shadow, as a clip-path of a layer REACH px larger on each side. */
-export function cast({ x, y }: Point): string {
-  const at = (right: boolean, low: boolean, moved: boolean) =>
-    `calc(${right ? `100% - ${REACH}px` : `${REACH}px`} + ${moved ? x : 0}px) calc(${low ? `100% - ${REACH}px` : `${REACH}px`} + ${moved ? y : 0}px)`;
-  // clockwise from the top left; the corner facing the light stays, the opposite one moves, the other two do both
-  const corners: [boolean, boolean][] = [[false, false], [true, false], [true, true], [false, true]];
-  const facing = corners.findIndex(([r, l]) => r === x < 0 && l === y < 0);
-  const from = [0, 1, 2, 3].map((i) => corners[(facing + i) % 4]);
-  return `polygon(${[at(...from[0], false), at(...from[1], false), at(...from[1], true), at(...from[2], true), at(...from[3], true), at(...from[3], false)].join(', ')})`;
+/** The corner of a window, px (--radius-win in tokens.css). */
+export const ROUND = 18;
+/** The solid shape a box sweeps on its way to its shadow, as a clip-path of a layer REACH px larger on each side.
+    Walked clockwise around the round corners: the side that looks away from the light is the one that moves. */
+export function cast(v: Point, r = ROUND): string {
+  const points: string[] = [];
+  const at = (far: boolean, n: number, move: number) => `calc(${far ? 100 : 0}% + ${((far ? -1 : 1) * (REACH + r) + n * r + move).toFixed(1)}px)`;
+  for (let q = 0; q < 4; q++) for (let k = 0; k <= 6; k++) {
+    const a = ((q * 90 + k * 15) * Math.PI) / 180, x = Math.cos(a), y = Math.sin(a);
+    const moves = x * v.x + y * v.y > 1e-9;
+    points.push(`${at(q === 0 || q === 3, x, moves ? v.x : 0)} ${at(q < 2, y, moves ? v.y : 0)}`);
+  }
+  return `polygon(${points.join(', ')})`;
 }
 
 function saved(): (Point & { moved: boolean }) | null {

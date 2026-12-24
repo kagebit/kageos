@@ -15,12 +15,16 @@ describe('the moon and the shadows', () => {
     expect(len(0, false)).toBeLessThan(len(0));
     expect(fall({ x: 500, y: 350 }, win, true)).toEqual({ x: 0, y: 0 }); // the light right above
   });
-  test('the shape is the hull of the window and its shadow: the corner facing the light stays put', () => {
-    const points = cast({ x: 30, y: 20 }).slice(8, -1).split(', ');
-    expect(points).toHaveLength(6);
-    expect(points[0]).toBe('calc(72px + 0px) calc(72px + 0px)');
-    expect(points[3]).toBe('calc(100% - 72px + 30px) calc(100% - 72px + 20px)');
-    expect(cast({ x: -30, y: 20 })).toContain('polygon(calc(100% - 72px + 0px) calc(72px + 0px)');
+  test('the shape is the window swept to its shadow: the side facing the light stays, the other moves', () => {
+    const square = cast({ x: 30, y: 20 }, 0).slice(8, -1).split(', ');
+    expect(square).toContain('calc(0% + 72.0px) calc(0% + 72.0px)'); // top left, lit
+    expect(square).toContain('calc(100% + -42.0px) calc(100% + -52.0px)'); // bottom right, moved
+    expect(cast({ x: -30, y: 20 }, 0)).toContain('calc(100% + -72.0px) calc(0% + 72.0px)'); // light on the other side
+  });
+  test('its corners are round like the window: no point reaches the corner of the box', () => {
+    const points = cast({ x: 0, y: 0 }).slice(8, -1).split(', ');
+    expect(points).not.toContain('calc(0% + 72.0px) calc(0% + 72.0px)');
+    expect(points).toContain('calc(0% + 72.0px) calc(0% + 90.0px)'); // where the curve starts
   });
   test('it stays in the sky', () => {
     expect(inSky({ x: -1, y: 2 })).toEqual({ x: 0.04, y: 0.6 });

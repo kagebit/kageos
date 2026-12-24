@@ -8,7 +8,7 @@
 
   --font-ui: var(--kb-sans);
   --font-mono: var(--kb-mono);
-  --radius-win: 3px; --radius-app: 4px; --radius-dock: 6px; /* square, like the bit */
+  --radius-win: 18px; --radius-app: 16px; --radius-dock: 24px; /* --radius-win is also ROUND in moon.ts */
   --moon-size: clamp(104px, 11vw, 168px);
 }
 

@@ -20,7 +20,7 @@
 .gate-body { color: var(--text); text-wrap: pretty; }
 .gate-what { margin-top: 12px; color: var(--muted); text-wrap: pretty; }
 .gate-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.gate-actions button { min-height: 44px; padding: 0 18px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+.gate-actions button { min-height: 44px; padding: 0 22px; border-radius: 999px; font-weight: 600; cursor: pointer; }
 .gate-enter { background: var(--kage-soft); color: var(--ink); }
 .gate-lang { border: 1px solid var(--line); color: var(--text); }
 

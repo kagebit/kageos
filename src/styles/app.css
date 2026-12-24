@@ -47,8 +47,8 @@ svg.ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-wi
 /* square window controls on the left, one bit each: close (red), minimize (amber), maximize (green).
    Unfocused windows dim to --ctl-off and re-illuminate on hover; icons appear on group hover/focus (always on touch).
    20×20 hit targets with a mouse (13 px visual squares), 44×44 on touch and phones. */
-.ctl { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
-.ctl-dot { display: grid; place-items: center; width: 13px; height: 13px; transition: background-color 120ms, transform 120ms; }
+.ctl { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.ctl-dot { display: grid; place-items: center; width: 13px; height: 13px; border-radius: 50%; transition: background-color 120ms, transform 120ms; }
 .ctl.close .ctl-dot { background: var(--scarf); }
 .ctl.min .ctl-dot { background: var(--warn); }
 .ctl.max .ctl-dot { background: var(--safe); }
@@ -94,9 +94,9 @@ svg.ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-wi
 .dock-app:hover { border-color: var(--accent-line); }
 .dock-app.guard { color: var(--accent); }
 /* one bit per app: filled when it is open, empty when it is not */
-.dock-app .dot { position: absolute; bottom: -8px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; box-shadow: inset 0 0 0 1px var(--accent-line); }
+.dock-app .dot { position: absolute; bottom: -8px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--accent-line); }
 .dock-app .dot.on { background: var(--accent); }
-.dock-app .tip { position: absolute; bottom: calc(100% + 10px); left: 50%; translate: -50% 0; padding: 4px 8px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font-size: 0.8125rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 120ms; }
+.dock-app .tip { position: absolute; bottom: calc(100% + 10px); left: 50%; translate: -50% 0; padding: 4px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font-size: 0.8125rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 120ms; }
 .dock-app:hover .tip, .dock-app:focus-visible .tip { opacity: 1; }
 .dock-sep { position: relative; width: 1px; height: 40px; margin: 0 2px 4px; background: var(--line); }
 

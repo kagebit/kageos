@@ -8,7 +8,8 @@
 
   --font-ui: var(--kb-sans);
   --font-mono: var(--kb-mono);
-  --radius-win: 12px; --radius-app: 13px; --radius-dock: 20px;
+  --radius-win: 3px; --radius-app: 4px; --radius-dock: 6px; /* square, like the bit */
+  --moon-size: clamp(104px, 11vw, 168px);
 }
 
 :root[data-theme="dark"] {
@@ -23,8 +24,10 @@
   --accent-wash: rgb(180 187 224 / 0.12);
   --accent-line: rgb(180 187 224 / 0.40);
   --ctl-off: var(--kb-superficie); /* controls of inactive windows */
-  --shadow-win: 0 30px 70px -20px rgb(0 0 0 / 0.65);
+  --shade: rgb(11 11 16 / 0.5); /* one flat shadow, away from the moon (src/moon.ts) */
+  --shadow-win: 14px 14px 0 var(--shade); /* menus and panels, which the moon does not reach */
   --snap-fill: rgb(180 187 224 / 0.10);
-  --hill-1: var(--kb-superficie); --hill-2: var(--kb-profundo); --hill-3: var(--ink); --moon: color-mix(in oklab, var(--kb-superficie) 88%, var(--kb-niebla));
+  --hill-1: var(--kb-superficie); --hill-2: var(--kb-profundo); --hill-3: var(--ink); --moon: var(--kb-piedra);
+  --word: color-mix(in oklab, var(--kb-noche) 78%, var(--kb-niebla));
   --kage-body: var(--ink); --kage-rim: var(--kage-soft);
 }

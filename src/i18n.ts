@@ -6,7 +6,7 @@ export const T = {
   en: {
     gateTitle: 'kageOS is best on desktop.',
     gateBody: 'It is a desktop with windows you drag, resize and snap, a terminal and a file manager. It needs a wide screen and a mouse or trackpad.',
-    gateEnter: 'Enter anyway',
+    moon: 'Moon', moonHint: 'Drag the moon', gateEnter: 'Enter anyway',
     gateWhat: 'A desktop that lives in your browser: the home of every kagebit project. Your files stay in this browser.',
     other: 'Español',
     footerNote: 'kageOS · code under the MIT licence · Kage, kagebit and the mascot are trademarks of kagebit.',
@@ -19,7 +19,7 @@ export const T = {
   es: {
     gateTitle: 'kageOS se disfruta en ordenador.',
     gateBody: 'Es un escritorio con ventanas que arrastras, redimensionas y encajas, una terminal y un gestor de archivos. Necesita una pantalla ancha y un ratón o un trackpad.',
-    gateEnter: 'Entrar igualmente',
+    moon: 'Luna', moonHint: 'Arrastra la luna', gateEnter: 'Entrar igualmente',
     gateWhat: 'Un escritorio que vive en tu navegador: la casa de todos los proyectos de kagebit. Tus archivos se quedan en este navegador.',
     other: 'English',
     footerNote: 'kageOS · código con licencia MIT · Kage, kagebit y la mascota son marcas de kagebit.',

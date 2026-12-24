@@ -10,8 +10,14 @@ svg.ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-wi
 /* wallpaper: night hills, a tiny Kage on a crest */
 .wall { position: absolute; inset: 0; }
 .wall .hills { position: absolute; inset: auto 0 0 0; width: 100%; height: 62%; }
-.wall .moon { position: absolute; left: 7%; top: 9%; width: 96px; height: 96px; border-radius: 50%; background: var(--moon); }
-.wall .tiny-kage { position: absolute; right: 12%; bottom: 36%; width: 34px; height: 34px; }
+.wall { overflow: hidden; --sx: calc((0.5 - var(--mx)) * min(90px, 12vw)); --sy: calc((0.72 - var(--my)) * min(60px, 8vw)); }
+.wall .word { position: absolute; left: 50%; bottom: 27%; translate: -50% 0; font: 700 28.5vw/0.8 var(--font-ui); letter-spacing: -0.05em; white-space: nowrap; color: var(--word); text-shadow: var(--sx) var(--sy) 0 var(--shade); }
+.wall .moon { position: absolute; left: calc(var(--mx) * 100%); top: calc(var(--my) * 100%); width: var(--moon-size); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--moon); }
+.moon-grip { position: absolute; z-index: 1; width: var(--moon-size); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; cursor: grab; touch-action: none; }
+.moon-grip:active { cursor: grabbing; }
+.moon-grip:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
+.moon-hint { position: absolute; top: calc(100% + 12px); left: 50%; translate: -50% 0; font: 400 0.8125rem/1.5 var(--font-mono); color: var(--text); white-space: nowrap; pointer-events: none; }
+.wall .tiny-kage { position: absolute; right: 12%; bottom: 36%; width: 72px; height: 72px; overflow: visible; filter: drop-shadow(calc(var(--sx) * 0.6) calc(var(--sy) * 0.6) 0 var(--shade)); }
 
 /* menu bar */
 .menubar { position: absolute; inset: 0 0 auto 0; height: 32px; z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; background: var(--menubar); border-bottom: 1px solid var(--line); }
@@ -30,18 +36,19 @@ svg.ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-wi
 
 /* windows: the outer frame is positioned by hand (transform), the inner one is animated by Motion */
 .win-frame { position: absolute; left: 0; top: 0; will-change: transform; }
-.win { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-win); box-shadow: var(--shadow-win); transform-origin: 50% 100%; }
+.win { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-win); transform-origin: 50% 100%; }
+.win-shade { position: absolute; inset: -72px; background: var(--shade); pointer-events: none; }
 .win.focused { border-color: var(--accent-line); }
 .win.maximized, .win.snapped { border-radius: 0; }
 .titlebar { position: relative; height: 36px; flex: none; display: flex; align-items: center; padding: 0 10px; border-bottom: 1px solid var(--line); touch-action: none; }
 .controls { display: flex; gap: 2px; align-items: center; z-index: 1; }
 .title { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 500; color: var(--muted); pointer-events: none; }
 .focused .title { color: var(--text); }
-/* macOS traffic-light window controls on the left: close (red), minimize (amber), maximize (green).
+/* square window controls on the left, one bit each: close (red), minimize (amber), maximize (green).
    Unfocused windows dim to --ctl-off and re-illuminate on hover; icons appear on group hover/focus (always on touch).
-   20×20 hit targets with a mouse (13 px visual dots), 44×44 on touch and phones. */
-.ctl { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
-.ctl-dot { display: grid; place-items: center; width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.22); transition: background-color 120ms, transform 120ms; }
+   20×20 hit targets with a mouse (13 px visual squares), 44×44 on touch and phones. */
+.ctl { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
+.ctl-dot { display: grid; place-items: center; width: 13px; height: 13px; transition: background-color 120ms, transform 120ms; }
 .ctl.close .ctl-dot { background: var(--scarf); }
 .ctl.min .ctl-dot { background: var(--warn); }
 .ctl.max .ctl-dot { background: var(--safe); }
@@ -86,7 +93,9 @@ svg.ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-wi
 .dock-app { position: relative; display: grid; place-items: center; flex: none; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-app); color: var(--text); }
 .dock-app:hover { border-color: var(--accent-line); }
 .dock-app.guard { color: var(--accent); }
-.dock-app .dot { position: absolute; bottom: -8px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--accent); }
+/* one bit per app: filled when it is open, empty when it is not */
+.dock-app .dot { position: absolute; bottom: -8px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; box-shadow: inset 0 0 0 1px var(--accent-line); }
+.dock-app .dot.on { background: var(--accent); }
 .dock-app .tip { position: absolute; bottom: calc(100% + 10px); left: 50%; translate: -50% 0; padding: 4px 8px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font-size: 0.8125rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 120ms; }
 .dock-app:hover .tip, .dock-app:focus-visible .tip { opacity: 1; }
 .dock-sep { position: relative; width: 1px; height: 40px; margin: 0 2px 4px; background: var(--line); }

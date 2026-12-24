@@ -117,3 +117,24 @@ test('no network: the CSP forbids connections and nothing leaves the page', asyn
   expect(requests.filter((r) => /^(fetch|xhr|websocket|eventsource) /.test(r))).toEqual([]);
   expect(csp).toEqual([]);
 });
+
+test('the moon can be moved, by hand and by keyboard; the shadows turn and it stays there after a reload', async ({ page }) => {
+  const shade = () => term(page).locator('xpath=preceding-sibling::*[contains(@class,"win-shade")]').evaluate((e) => (e as HTMLElement).style.clipPath);
+  const moon = page.getByRole('slider', { name: 'Moon' });
+  const right = await shade();
+  const b = (await moon.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(1000, 420, { steps: 4 });
+  await page.mouse.up();
+  const dragged = await shade();
+  expect(dragged).not.toBe(right);
+  await expect(page.getByText('Drag the moon')).toHaveCount(0);
+  await moon.focus();
+  await page.keyboard.press('Shift+ArrowUp');
+  const lifted = await shade();
+  expect(lifted).not.toBe(dragged);
+  await page.reload();
+  await expect(term(page)).toBeVisible();
+  expect(await shade()).toBe(lifted);
+});

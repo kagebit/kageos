@@ -9,13 +9,18 @@
 .page a { color: var(--text); }
 
 /* gate */
-.gate-main { max-width: 560px; margin: 0 auto; padding: 56px 24px 8px; }
-.gate-kage { width: 104px; height: 104px; }
-.gate h1 { margin: 20px 0 12px; font: 600 clamp(1.9375rem, 1.3rem + 3vw, 2.4375rem)/1.1 var(--font-ui); letter-spacing: -0.03em; text-wrap: balance; }
+/* the same sky, moon included, and the page stands on its nearest hill */
+.page.gate { background: var(--ink); }
+.gate-main { padding: 0 24px 8px; }
+.gate-main > :not(.gate-sky) { max-width: 560px; margin-inline: auto; }
+.gate-sky { position: relative; height: 56svh; min-height: 320px; margin: 0 -24px; background: var(--bg); overflow: hidden; }
+.gate-sky .tiny-kage { width: 104px; height: 104px; right: 14%; bottom: 33%; }
+.gate-sky .word { bottom: 40%; }
+.gate h1 { margin-block: 12px 14px; font: 600 clamp(2.4375rem, 1.3rem + 5vw, 3.8125rem)/1 var(--font-ui); letter-spacing: -0.03em; text-wrap: balance; }
 .gate-body { color: var(--text); text-wrap: pretty; }
 .gate-what { margin-top: 12px; color: var(--muted); text-wrap: pretty; }
 .gate-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.gate-actions button { min-height: 44px; padding: 0 18px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+.gate-actions button { min-height: 44px; padding: 0 18px; border-radius: 4px; font-weight: 600; cursor: pointer; }
 .gate-enter { background: var(--kage-soft); color: var(--ink); }
 .gate-lang { border: 1px solid var(--line); color: var(--text); }
 

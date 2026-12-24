@@ -1,10 +1,11 @@
-import { useEffect, useRef, type PointerEvent as RPointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, type PointerEvent as RPointerEvent } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { appInfo } from '../apps';
 import type { Card } from '../overview/layout';
 import { MINIMIZE, STILL, WINDOW } from '../motion/springs';
 import { clampRect, resizeRect, snapTarget, type Edge, type Rect, type Win } from '../wm/reducer';
 import { useWm } from '../wm/store';
+import { cast, fall, useMoon } from '../moon';
 import { Icon } from './Icons';
 import { Files } from '../apps/Files';
 import { Terminal } from '../apps/Terminal';
@@ -36,7 +37,19 @@ export function WindowView({ win, z, focused, card, onSnapPreview }: { win: Win;
   // Closed in the middle of a drag (Alt+W): do not leave the snap silhouette behind.
   useEffect(() => () => { if (g.current) onSnapPreview(null); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The shadow is written by hand too: it follows the window and the moon without a React render.
+  const shade = useRef<HTMLDivElement>(null);
+  const light = (r: Rect) => {
+    const m = useMoon.getState();
+    shade.current!.style.clipPath = cast(fall({ x: m.x * vp.w, y: m.y * vp.h }, r, focused));
+  };
+  useLayoutEffect(() => {
+    light(win);
+    return useMoon.subscribe(() => light(g.current?.last ?? win));
+  }, [win, focused, vp]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const paint = (r: Rect) => {
+    light(r);
     const el = frame.current!;
     el.style.transform = `translate3d(${r.x}px, ${r.y}px, 0)`;
     el.style.width = `${r.w}px`;
@@ -105,6 +118,7 @@ export function WindowView({ win, z, focused, card, onSnapPreview }: { win: Win;
       style={{ transform: `translate3d(${win.x}px, ${win.y}px, 0)`, width: win.w, height: win.h, zIndex: z, pointerEvents: minimized ? 'none' : undefined }}
       onPointerDown={() => { if (!focused && !minimized) dispatch({ type: 'focus', id: win.id }); }}
     >
+      <motion.div ref={shade} className="win-shade" aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: away ? 0 : 1 }} exit={{ opacity: 0 }} transition={away || reduced ? STILL : { duration: 0.2, delay: 0.12 }} />
       <motion.section
         className={`win${focused ? ' focused' : ''}${win.state === 'maximized' ? ' maximized' : ''}${win.state.startsWith('snapped') ? ' snapped' : ''}`}
         aria-label={title}
@@ -121,7 +135,7 @@ export function WindowView({ win, z, focused, card, onSnapPreview }: { win: Win;
       >
         <div className="titlebar" onPointerDown={(e) => begin(e, 'move')} onPointerMove={track} onPointerUp={end} onPointerCancel={end}
           onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('button')) dispatch({ type: 'maximize', id: win.id }); }}>
-          {/* macOS traffic-light controls on the left: close (red), minimize (amber), maximize/restore (green).
+          {/* Three square bits on the left: close (red), minimize (amber), maximize/restore (green).
               Symbols reveal on hover/focus (always visible on touch); accessible names and shortcuts unchanged. */}
           <div className="controls">
             <button className="ctl close" aria-label={`Close ${title}`} onClick={() => dispatch({ type: 'close', id: win.id })}>

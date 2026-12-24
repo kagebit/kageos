@@ -9,9 +9,10 @@ import { Overview } from '../overview/Overview';
 import { Search } from '../search/Search';
 import { panelShortcut, useUi } from '../ui';
 import { Dock } from './Dock';
-import { Hills } from './Hills';
 import { IconSprite } from './Icons';
 import { MenuBar, newNote } from './MenuBar';
+import { T } from '../i18n';
+import { MoonGrip, Wallpaper } from './Sky';
 import { ContextMenu, SEP, useContextMenu } from './ContextMenu';
 import { WindowView } from './Window';
 
@@ -22,19 +23,6 @@ function ghostRect(snap: Snap, vp: { w: number; h: number }): Rect | null {
   const wa = workArea(vp);
   if (snap === 'max') return wa;
   return { ...wa, x: snap === 'left' ? 0 : wa.w / 2, w: wa.w / 2 };
-}
-
-function Wallpaper() {
-  return (
-    <div className="wall" aria-hidden="true">
-      <span className="moon" />
-      <Hills />
-      <svg className="tiny-kage" viewBox="54 6 512 512">
-        <use href="#kage-bare" />
-        <g className="eyes" fill="#FFFFFF"><ellipse cx="216" cy="232" rx="22" ry="33" /><ellipse cx="304" cy="232" rx="22" ry="33" /></g>
-      </svg>
-    </div>
-  );
 }
 
 export function Desktop() {
@@ -93,7 +81,7 @@ export function Desktop() {
     ]);
   };
   return (
-    <div className={`desktop${booting ? ' booting' : ''}${overview ? ' overview' : ''}`} onContextMenu={desktopMenu}>
+    <div className={`desktop${booting ? ' booting' : ''}${overview ? ' overview' : ''}`} data-sky onContextMenu={desktopMenu}>
       <IconSprite />
       <Wallpaper />
       {/* Loaded and visible under the startup, but out of reach until it ends. */}
@@ -107,6 +95,7 @@ export function Desktop() {
               <WindowView key={w.id} win={w} z={10 + state.order.indexOf(w.id)} focused={state.focused === w.id} card={overview?.cards.find((c) => c.id === w.id)} onSnapPreview={setSnap} />
             ))}
           </AnimatePresence>
+          <MoonGrip label={T.en.moon} hint={T.en.moonHint} />
         </main>
         {ghost && <div className="snap-ghost" style={{ left: ghost.x, top: ghost.y, width: ghost.w, height: ghost.h }} />}
         <div inert={panel !== null}><Dock /></div>

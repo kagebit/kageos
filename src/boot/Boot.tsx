@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { Hills } from '../components/Hills';
 import { Logo } from '../components/Logo';
+import { useMoon } from '../moon';
 import { BOOT_MS, STILL_MS, skips, useBoot } from './store';
 
 /** The key that skipped is eaten until it is released, so its auto-repeat never reaches a window either. */
@@ -47,12 +48,15 @@ function BootKage() {
   );
 }
 
+const HILL_KAGE = 72; // px, as .tiny-kage in app.css
+
 /** Kage sleeps on the desktop's own wallpaper, wakes, floats with the name and flies down to its hill.
  *  A pure CSS timeline (styles/boot.css); the desktop is already mounted underneath. */
 export function Boot() {
   const end = useBoot((s) => s.end);
   const still = useReducedMotion() ?? false;
   const box = useRef<HTMLDivElement>(null);
+  const moon = useMoon.getState();
   const size = Math.round(Math.min(300, window.innerHeight / 3));
 
   useLayoutEffect(() => { // listening from the first painted frame
@@ -71,7 +75,7 @@ export function Boot() {
 
   return (
     <div ref={box} className={`boot${still ? ' still' : ''}`} role="dialog" aria-modal="true" aria-label="Starting kageOS" tabIndex={-1}
-      style={{ '--k': `${size}px`, '--s': 34 / size } as CSSProperties}
+      style={{ '--k': `${size}px`, '--s': HILL_KAGE / size, '--mx': moon.x, '--my': moon.y } as CSSProperties}
       onClick={end} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); end(); }}>
       <div className="boot-sky" aria-hidden="true"><span className="boot-moon" /><Hills /><span className="boot-veil" /></div>
       <span className="boot-shadow" aria-hidden="true" />

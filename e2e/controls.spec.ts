@@ -1,4 +1,4 @@
-// macOS-style traffic-light window controls on the left: close (red) · minimize (amber) · maximize (green).
+// Square window controls on the left, one bit each: close (red) · minimize (amber) · maximize (green).
 // Glyphs reveal on hover/focus (always visible on touch); 44 px targets on phones; shortcuts unchanged.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -7,7 +7,7 @@ const term = (page: Page) => page.locator('section[aria-label="Terminal"]');
 const prompt = (page: Page) => term(page).getByRole('textbox', { name: 'Command' });
 const RED = 'rgb(255, 59, 92)';
 
-test('on the left, in macOS order close · minimize · maximize, with traffic-light dots and hover glyphs', async ({ page }) => {
+test('on the left, in this order: close · minimize · maximize, coloured, square, with glyphs on hover', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); // measure the window settled, not mid open animation
   await page.goto('/');
   await expect(prompt(page)).toBeFocused();
@@ -19,14 +19,14 @@ test('on the left, in macOS order close · minimize · maximize, with traffic-li
   expect(boxes[1].x).toBeLessThan(boxes[2].x);
   expect(boxes[2].x + boxes[2].width).toBeLessThan(bar!.x + bar!.width / 2); // all three on the left half
   expect(boxes[0].x - bar!.x).toBeLessThan(18);
-  // focused: three distinct coloured circular dots (red, amber, green)
+  // focused: three distinct coloured squares (red, amber, green)
   const dotBg = (name: string) => term(page).getByRole('button', { name, exact: true }).locator('.ctl-dot').evaluate((e) => getComputedStyle(e).backgroundColor);
   const closeBg = await dotBg('Close Terminal');
   const minBg = await dotBg('Minimize Terminal');
   const maxBg = await dotBg('Maximize Terminal');
   expect(closeBg).toBe(RED);
   expect(new Set([closeBg, minBg, maxBg]).size).toBe(3);
-  // hovering the traffic-light group reveals all three SVG glyphs
+  // hovering the group reveals all three SVG glyphs
   await term(page).getByRole('button', { name: 'Close Terminal' }).hover();
   for (const name of names) {
     const svg = term(page).getByRole('button', { name, exact: true }).locator('svg');

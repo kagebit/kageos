@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { Lang } from '../kit/legal';
 import { T } from '../i18n';
-import { Icon, IconSprite } from './Icons';
+import { IconSprite } from './Icons';
+import { MoonGrip, Wallpaper } from './Sky';
 import { SiteFooter } from './SiteFooter';
 
 /** Phones and touch-only tablets: why kageOS wants a desktop, with a way in anyway. */
@@ -15,7 +16,7 @@ export function Gate({ lang: initial, onEnter }: { lang: Lang; onEnter: () => vo
     <div className="page gate" lang={lang}>
       <IconSprite />
       <main className="gate-main">
-        <Icon name="kage" className="gate-kage" />
+        <div className="gate-sky" data-sky><Wallpaper /><MoonGrip label={t.moon} hint={t.moonHint} /></div>
         <h1>{t.gateTitle}</h1>
         <p className="gate-body">{t.gateBody}</p>
         <p className="gate-what">{t.gateWhat}</p>

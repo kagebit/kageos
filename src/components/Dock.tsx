@@ -39,7 +39,7 @@ function DockApp({ app, mouseX, still }: { app: AppInfo; mouseX: MotionValue<num
         <motion.svg className="ico" aria-hidden="true" style={still ? undefined : { width: glyph, height: glyph }}>
           <use href={`#${app.icon}`} />
         </motion.svg>
-        {open && <span className="dot" aria-hidden="true" />}
+        <span className={`dot${open ? ' on' : ''}`} aria-hidden="true" />
         <span className="tip" aria-hidden="true">{app.title}</span>
       </motion.button>
     </motion.span>

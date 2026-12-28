@@ -32,7 +32,7 @@ test('policy pages: both languages, privacy contact & hosting, no serious access
     await expect(page.locator('h1'), path).toBeVisible();
     await expect(page.locator('.kit-draft'), path).toHaveCount(0);
     if (path.includes('privac')) {
-      await expect(page.locator('main'), path).toContainText('privacy@kagebit.qzz.io');
+      await expect(page.locator('main'), path).toContainText('kagebit.factoid863@aleeas.com');
       await expect(page.locator('main'), path).toContainText('Cloudflare Pages');
     }
     expect(await page.evaluate(() => document.documentElement.lang), path).toBe(path.startsWith('/es/') ? 'es' : 'en');

@@ -10,7 +10,7 @@ export const PAGES: Record<Lang, Record<LegalPage, PageDef>> = {
     privacy: {
       title: 'Privacy',
       body: (<>
-        <p><strong>Controller &amp; privacy contact:</strong> kagebit · <C>privacy@kagebit.qzz.io</C> (for security reports, use GitHub Security Advisories).</p>
+        <p><strong>Controller &amp; privacy contact:</strong> kagebit · <C>kagebit.factoid863@aleeas.com</C> (also for security reports).</p>
         <h2>Everything stays in your browser</h2>
         <p>kageOS runs entirely in this browser. The files you create, import or edit are kept in this browser's IndexedDB (database <C>kageos</C>), and the window layout and a mark that you have already seen the startup animation in <C>localStorage</C> (keys <C>kageos:layout</C> and <C>kageos:boot</C>). Nothing is sent to a server: kageOS makes <strong>no network requests</strong>, and its security policy forbids them (<C>connect-src 'none'</C>).</p>
         <h2>Files from your computer</h2>
@@ -69,7 +69,7 @@ export const PAGES: Record<Lang, Record<LegalPage, PageDef>> = {
     privacy: {
       title: 'Privacidad',
       body: (<>
-        <p><strong>Responsable y contacto de privacidad:</strong> kagebit · <C>privacy@kagebit.qzz.io</C> (para avisos de seguridad, usa GitHub Security Advisories).</p>
+        <p><strong>Responsable y contacto de privacidad:</strong> kagebit · <C>kagebit.factoid863@aleeas.com</C> (también para avisos de seguridad).</p>
         <h2>Todo se queda en tu navegador</h2>
         <p>kageOS funciona entero en este navegador. Los archivos que creas, importas o editas se guardan en el IndexedDB de este navegador (base de datos <C>kageos</C>), y la disposición de las ventanas y una marca de que ya viste la animación de arranque en <C>localStorage</C> (claves <C>kageos:layout</C> y <C>kageos:boot</C>). No se envía nada a ningún servidor: kageOS <strong>no hace peticiones de red</strong>, y su política de seguridad las prohíbe (<C>connect-src 'none'</C>).</p>
         <h2>Archivos de tu ordenador</h2>

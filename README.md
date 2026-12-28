@@ -9,7 +9,7 @@ operating systems, with its own identity (Kage, the kagebit guardian, lives in t
 
 <sub>14 s. Click it to open the video with sound.</sub>
 
-**Status:** v1.0.0 (not tagged yet), no public deployment. Every app in the Dock works: Terminal, Files, Notes, Kage Guard,
+**Status:** v1.0.0, live at [kagebit-os.pages.dev](https://kagebit-os.pages.dev). Every app in the Dock works: Terminal, Files, Notes, Kage Guard,
 Compose City, Browser, System Monitor, Music, Settings and About. The menu bar menus, a right-click menu
 and copy and paste with your computer's clipboard work too. Look: "Consola nocturna" (`design/mockups/a-consola.html`).
 

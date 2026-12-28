@@ -8,7 +8,7 @@ Un escritorio que vive en tu navegador: la casa de todos los proyectos de kagebi
 
 <sub>14 s. Haz clic para abrir el vídeo con sonido.</sub>
 
-**Estado:** v1.0.0 (aún sin etiqueta), sin despliegue público. Aspecto: «Consola nocturna» (`design/mockups/a-consola.html`).
+**Estado:** v1.0.0, en línea en [kagebit-os.pages.dev](https://kagebit-os.pages.dev). Aspecto: «Consola nocturna» (`design/mockups/a-consola.html`).
 
 ![Escritorio de kageOS: Terminal y Notes abiertas, la luna, las colinas y Kage](docs/media/readme-hero-es.png)
 

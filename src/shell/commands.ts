@@ -396,7 +396,7 @@ export const COMMANDS: Record<string, Cmd> = {
       return ok(Array.from({ length: Math.max(KAGE.length, info.length) }, (_, i) => `${(KAGE[i] ?? '').padEnd(20)}${info[i] ?? ''}`.trimEnd()));
     },
   },
-  dojo: { help: 'open shell-dojo in a new tab', run: (_a, c) => ({ out: [`Opening shell-dojo: ${c.dojoUrl}`], url: c.dojoUrl }) },
+  dojo: { help: 'open shell-dojo in a new tab', run: (_a, c) => (c.dojoUrl ? { out: [`Opening shell-dojo: ${c.dojoUrl}`], url: c.dojoUrl } : { out: ['shell-dojo is not online yet.'] }) },
 };
 
 const failure = (name: string, e: unknown) => (e instanceof VfsError

@@ -43,7 +43,7 @@ export function Browser() {
         <p className="br-note">kageOS makes no network requests: everything here runs in this tab. Web pages open in a new tab of your browser.</p>
         <h3>kagebit</h3>
         <ul className="br-tiles">
-          <li><button onClick={() => go(DOJO_URL)}><strong>shell-dojo ↗</strong><span>Learn Linux in a real terminal</span></button></li>
+          {DOJO_URL && <li><button onClick={() => go(DOJO_URL)}><strong>shell-dojo ↗</strong><span>Learn Linux in a real terminal</span></button></li>}
           {projects.map((p) => (
             <li key={p.name}><button onClick={() => note(p.name)}><strong>{p.name.replace(/\.md$/, '')}</strong><span>{fs.read(`${HOME}/projects/${p.name}`).split('\n')[0]}</span></button></li>
           ))}

@@ -9,10 +9,9 @@ import { useFilesNav, useVfs } from '../vfs/store';
 import { useWm } from '../wm/store';
 import { useEditor } from './Notes';
 
-/** shell-dojo's address: a build-time setting until there is a domain (private repo link for now). */
-const DOJO_DEFAULT = 'https://github.com/kagebit/shell-dojo';
+/** shell-dojo's address, set at build time; empty until it is online, and then nothing links to it. */
 const https = (v: unknown) => { try { return new URL(String(v)).protocol === 'https:'; } catch { return false; } };
-export const DOJO_URL: string = https(import.meta.env.VITE_SHELL_DOJO_URL) ? import.meta.env.VITE_SHELL_DOJO_URL : DOJO_DEFAULT; // https only
+export const DOJO_URL: string = https(import.meta.env.VITE_SHELL_DOJO_URL) ? import.meta.env.VITE_SHELL_DOJO_URL : ''; // https only
 const MAX_LINES = 1000; // the screen keeps the last lines only
 const MAX_HISTORY = 500;
 
@@ -66,7 +65,7 @@ export function Terminal() {
       SEP,
       { label: 'Clear', hint: 'Ctrl+L', action: () => setLines([]) },
       { label: 'Commands (help)', action: () => { setInput('help'); setTimeout(() => inputRef.current?.focus()); } },
-      { label: 'Open shell-dojo ↗', action: () => openTab(DOJO_URL) },
+      ...(DOJO_URL ? [{ label: 'Open shell-dojo ↗', action: () => openTab(DOJO_URL) }] : []),
     ]);
   };
 
@@ -118,7 +117,7 @@ export function Terminal() {
     <div className="terminal" onClick={() => { if (!window.getSelection()?.toString()) inputRef.current?.focus(); }} onContextMenu={menu}>
       <div className="term-bar">
         <span className="term-where">{prompt(cwd).slice(0, -1)}</span>
-        <button className="term-dojo" onClick={(e) => { e.stopPropagation(); openTab(DOJO_URL); }}>Open shell-dojo ↗</button>
+        {DOJO_URL && <button className="term-dojo" onClick={(e) => { e.stopPropagation(); openTab(DOJO_URL); }}>Open shell-dojo ↗</button>}
       </div>
       <div className="term-screen" ref={screenRef} tabIndex={-1} role="log" aria-label="Terminal output" aria-live="polite">
         {lines.map((l, i) => <div key={i} className={`term-line ${l.kind}`}>{l.text}</div>)}

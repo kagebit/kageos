@@ -27,14 +27,14 @@ export const PAGES: Record<Lang, Record<LegalPage, PageDef>> = {
     terms: {
       title: 'Terms and license',
       body: (<>
-        <p>kageOS's source code is released under the MIT licence. The Kage name, the kagebit name and the mascot are not covered by that licence (see <a href={legalPath('en', 'trademarks')}>Trademarks</a>).</p>
+        <p>kageOS's source code is released under the MIT licence. The Kage name, the kagebit name and the mascot are not covered by that licence (see <a href={legalPath('en', 'trademarks')}>Trademarks</a>). The licence text is <a href="/LICENSE.txt">here</a>.</p>
         <p>kageOS is a showcase and is provided "as is", without warranty. Your files live only in this browser: clearing its site data deletes them, and they are not backed up anywhere.</p>
       </>),
     },
     trademarks: {
       title: 'Trademarks',
       body: (<>
-        <p>"Kage", "kagebit" and the Kage mascot are trademarks of kagebit. The MIT licence of the code does not grant any right to use them.</p>
+        <p>The "Kage" and "kagebit" names and the Kage mascot are not covered by the MIT licence of the code, which grants no right to use them.</p>
         <p>kageOS is inspired by classic desktop operating systems. It is not affiliated with, endorsed by or connected to any operating system vendor, and it uses none of their logos, fonts, icons or names. Its icons, wallpapers and controls are drawn for this project.</p>
       </>),
     },
@@ -86,14 +86,14 @@ export const PAGES: Record<Lang, Record<LegalPage, PageDef>> = {
     terms: {
       title: 'Términos y licencia',
       body: (<>
-        <p>El código fuente de kageOS se publica con licencia MIT. El nombre Kage, el nombre kagebit y la mascota no entran en esa licencia (ver <a href={legalPath('es', 'trademarks')}>Marcas</a>).</p>
+        <p>El código fuente de kageOS se publica con licencia MIT. El nombre Kage, el nombre kagebit y la mascota no entran en esa licencia (ver <a href={legalPath('es', 'trademarks')}>Marcas</a>). El texto de la licencia está <a href="/LICENSE.txt">aquí</a>.</p>
         <p>kageOS es un escaparate y se ofrece «tal cual», sin garantía. Tus archivos viven solo en este navegador: si borras los datos del sitio se pierden, y no hay copia en ningún otro lugar.</p>
       </>),
     },
     trademarks: {
       title: 'Marcas',
       body: (<>
-        <p>«Kage», «kagebit» y la mascota Kage son marcas de kagebit. La licencia MIT del código no da ningún derecho a usarlas.</p>
+        <p>Los nombres «Kage» y «kagebit» y la mascota Kage no entran en la licencia MIT del código, que no da ningún derecho a usarlos.</p>
         <p>kageOS se inspira en los escritorios clásicos de los sistemas operativos. No tiene relación con ningún fabricante de sistemas operativos, ni su respaldo, y no usa sus logotipos, fuentes, iconos ni nombres. Sus iconos, fondos y controles están dibujados para este proyecto.</p>
       </>),
     },
